@@ -181,6 +181,11 @@ def example(schema: Mapping[str, Any] | None, *, full: bool = True) -> Any:
     s = resolve(schema)
     if len(s.get("allOf", [])) == 1:
         return example(s["allOf"][0], full=full)
+    if len(s.get("allOf", [])) > 1:
+        merged: dict[str, Any] = {}
+        for part in s["allOf"]:
+            merged.update(example(part, full=full))
+        return merged
     if not ({"type", "enum", "anyOf", "oneOf", "properties"} & set(s)):
         return {}  # an unconstrained schema: any JSON value is valid
     if "anyOf" in s or "oneOf" in s:
@@ -251,6 +256,9 @@ class ChunkStream(httpx.SyncByteStream, httpx.AsyncByteStream):
             raise self.error
 
 
+RAW_BODIES = ("message/rfc822",)
+
+
 def check_request(request: httpx.Request, *, base_url: str, api_key: str | None = None) -> Recorded:
     """Check a request against the snapshot and describe it.
 
@@ -278,7 +286,11 @@ def check_request(request: httpx.Request, *, base_url: str, api_key: str | None 
     # Path parameters
     for p in op.params("path"):
         assert p["name"] in path_params, f"{where}: path parameter {p['name']} missing"
-        validate(path_params[p["name"]], p["schema"], f"{where} path parameter {p['name']}")
+        validate(
+            _scalar(path_params[p["name"]], resolve(p["schema"])),
+            p["schema"],
+            f"{where} path parameter {p['name']}",
+        )
 
     # Query parameters
     query: dict[str, list[str]] = {}
@@ -315,11 +327,19 @@ def check_request(request: httpx.Request, *, base_url: str, api_key: str | None 
             )
             body = parse_multipart(media, content)
             schema = request_body["content"]["multipart/form-data"]["schema"]
+        elif any(
+            media.startswith(declared)
+            for declared in RAW_BODIES
+            if declared in request_body["content"]
+        ):
+            body = content  # a raw body (an RFC 5322 message): the bytes as they were sent
+            schema = None
         else:
             assert media.startswith("application/json"), f"{where}: body must be JSON"
             body = json.loads(content)
             schema = request_body["content"]["application/json"]["schema"]
-        validate(body, schema, f"{where} request body")
+        if schema is not None:
+            validate(body, schema, f"{where} request body")
     else:
         assert request_body.get("required") is not True, f"{where}: request body missing"
 

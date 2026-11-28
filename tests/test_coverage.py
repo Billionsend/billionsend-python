@@ -10,12 +10,12 @@ from __future__ import annotations
 
 import inspect
 import json
-import re
 from collections.abc import Callable
 from typing import Any
 
 from billionsend import AsyncBillionSend, BillionSend
 
+from .api import snake
 from .contract import OPERATION_KEYS, OPERATIONS, SNAPSHOT, ContractMock, example
 
 ID = "6a1f1d38-3c55-4a4e-9a57-0f2b3c4d5e6f"
@@ -306,11 +306,87 @@ CALLS: dict[tuple[str, str], Call] = {
     ("POST", "/inboxes/{inbox_id}/drafts/{draft_id}/reject"): lambda c, b: c.inboxes.drafts.reject(
         INBOX, ID
     ),
+    # Broadcast controls, template versions, domain connect, webhook test
+    ("POST", "/broadcasts/{id}/pause"): lambda c, b: c.broadcasts.pause(ID),
+    ("POST", "/broadcasts/{id}/resume"): lambda c, b: c.broadcasts.resume(ID),
+    ("POST", "/broadcasts/{id}/unschedule"): lambda c, b: c.broadcasts.unschedule(ID),
+    ("POST", "/broadcasts/{id}/test"): lambda c, b: c.broadcasts.test(ID),
+    ("POST", "/templates/{id}/versions/{version}/restore"): lambda c, b: (
+        c.templates.versions.restore(ID, 3)
+    ),
+    ("GET", "/domains/{id}/connect"): lambda c, b: c.domains.connect(ID),
+    ("POST", "/domains/{id}/forge"): lambda c, b: c.domains.forge.enable(ID),
+    ("POST", "/webhooks/{id}/test"): lambda c, b: c.webhooks.test(ID),
+    ("POST", "/contacts/unreachable/delete"): lambda c, b: c.contacts.unreachable.remove(),
+    ("POST", "/events/inbox/{id}/replay"): lambda c, b: c.events.inbox.replay(ID),
+    ("POST", "/events/inbox/replay-dead"): lambda c, b: c.events.inbox.replay_dead(),
+    ("POST", "/automations/{id}/runs/{run_id}/retry"): lambda c, b: c.automations.runs.retry(
+        ID, ID2
+    ),
+    ("POST", "/automations/{id}/runs/retry-failed"): lambda c, b: c.automations.runs.retry_failed(
+        ID, b
+    ),
+    # Billing, team, notifications, exports
+    ("GET", "/billing"): lambda c, b: c.billing.get(),
+    ("GET", "/billing/plans"): lambda c, b: c.billing.plans.list(),
+    ("POST", "/billing/plan"): lambda c, b: c.billing.plan.change(b),
+    ("PUT", "/billing/overage"): lambda c, b: c.billing.overage.set(b),
+    ("PUT", "/billing/addons"): lambda c, b: c.billing.addons.set(b),
+    ("POST", "/billing/cancel"): lambda c, b: c.billing.subscription.cancel(),
+    ("POST", "/billing/resume"): lambda c, b: c.billing.subscription.resume(),
+    ("POST", "/billing/portal"): lambda c, b: c.billing.portal.create(),
+    ("GET", "/billing/invoices"): lambda c, b: c.billing.invoices.list(limit=5),
+    ("GET", "/team"): lambda c, b: c.team.get(),
+    ("PATCH", "/team"): lambda c, b: c.team.update(b),
+    ("GET", "/team/members"): lambda c, b: c.team.members.list(),
+    ("PATCH", "/team/members/{user_id}"): lambda c, b: c.team.members.update(ID, b),
+    ("DELETE", "/team/members/{user_id}"): lambda c, b: c.team.members.remove(ID),
+    ("GET", "/team/invitations"): lambda c, b: c.team.invitations.list(),
+    ("POST", "/team/invitations"): lambda c, b: c.team.invitations.create(b),
+    ("DELETE", "/team/invitations/{id}"): lambda c, b: c.team.invitations.revoke(ID),
+    ("POST", "/team/invitations/{id}/send-again"): lambda c, b: c.team.invitations.send_again(ID),
+    ("GET", "/notifications"): lambda c, b: c.notifications.get(),
+    ("PUT", "/notifications/preferences"): lambda c, b: c.notifications.preferences.set(b),
+    ("POST", "/notifications/addresses"): lambda c, b: c.notifications.addresses.add(b),
+    ("POST", "/notifications/addresses/{id}/send-again"): lambda c, b: (
+        c.notifications.addresses.send_again(ID)
+    ),
+    ("DELETE", "/notifications/addresses/{id}"): lambda c, b: c.notifications.addresses.remove(ID),
+    ("POST", "/exports"): lambda c, b: c.exports.create(b),
+    ("GET", "/exports/{id}"): lambda c, b: c.exports.get(ID),
+    # Inbox forwarding, filters, webhook, assignment, import
+    ("GET", "/inboxes/{inbox_id}/forward-addresses"): lambda c, b: c.inboxes.forward_addresses.list(
+        INBOX
+    ),
+    ("POST", "/inboxes/{inbox_id}/forward-addresses"): lambda c, b: (
+        c.inboxes.forward_addresses.create(INBOX, b)
+    ),
+    ("POST", "/inboxes/{inbox_id}/forward-addresses/{address_id}/confirmation"): lambda c, b: (
+        c.inboxes.forward_addresses.send_confirmation(INBOX, ID)
+    ),
+    ("DELETE", "/inboxes/{inbox_id}/forward-addresses/{address_id}"): lambda c, b: (
+        c.inboxes.forward_addresses.delete(INBOX, ID)
+    ),
+    ("PUT", "/inboxes/{inbox_id}/filters"): lambda c, b: c.inboxes.filters.set(INBOX, b),
+    ("PUT", "/inboxes/{inbox_id}/webhook"): lambda c, b: c.inboxes.webhook.set(INBOX, b),
+    ("PUT", "/inboxes/{inbox_id}/threads/{thread_id}/assignee"): lambda c, b: (
+        c.inboxes.threads.assign(INBOX, ID, b)
+    ),
+    ("POST", "/inboxes/{inbox_id}/messages/import"): lambda c, b: c.inboxes.messages.import_(
+        INBOX, b, received_at="2024-05-01T10:00:00Z"
+    ),
     # Agent
     ("POST", "/agent/signup"): lambda c, b: c.agent.signup(b),
     ("GET", "/agent/status"): lambda c, b: c.agent.status(),
     ("POST", "/agent/claim-email"): lambda c, b: c.agent.claim_email(),
+    ("GET", "/agent/billing"): lambda c, b: c.agent.billing.get(),
+    ("POST", "/agent/billing/plan"): lambda c, b: c.agent.billing.subscribe(b),
+    ("POST", "/agent/billing/invoice"): lambda c, b: c.agent.billing.pay_invoice(),
+    ("POST", "/agent/billing/cancel"): lambda c, b: c.agent.billing.cancel(b),
 }
+
+# The raw message ``inboxes.messages.import_`` sends as ``message/rfc822``.
+RFC822 = b"From: ana@example.com\r\nTo: support@example.com\r\nSubject: Old\r\n\r\nHello\r\n"
 
 # Operations that only ever answer an error (no success response in the contract).
 ERROR_ONLY = {o.key for o in OPERATIONS if not o.has_success()}
@@ -336,11 +412,13 @@ def body_for(key: tuple[str, str]) -> Any:
         return None
     if "multipart/form-data" in request_body["content"]:
         return FORMS[key]
+    if "message/rfc822" in request_body["content"]:
+        return RFC822
     return example(request_body["content"]["application/json"]["schema"], full=False)
 
 
 def test_table_matches_the_contract() -> None:
-    assert len(OPERATION_KEYS) == 193
+    assert len(OPERATION_KEYS) == 243
     assert set(CALLS) == OPERATION_KEYS
 
 
@@ -425,7 +503,7 @@ def test_sync_and_async_have_the_same_surface() -> None:
         async_methods |= _public_methods(getattr(async_, name), name)
     assert sync_methods == async_methods
     operations = {m for m in sync_methods if not m.endswith("_all")}
-    assert len(operations) == len(OPERATION_KEYS) == 193
+    assert len(operations) == len(OPERATION_KEYS) == 243
 
 
 def test_idempotency_key_where_the_contract_declares_it() -> None:
@@ -440,7 +518,7 @@ def test_idempotency_key_where_the_contract_declares_it() -> None:
             )
             obj: Any = client
             for part in op["operationId"].split("."):
-                obj = getattr(obj, re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", part).lower())
+                obj = getattr(obj, snake(part))
             takes = "idempotency_key" in inspect.signature(obj).parameters
             assert takes == declared, (method.upper(), path)
 
@@ -450,18 +528,15 @@ def test_methods_are_named_after_operation_ids() -> None:
     raw = json.loads(SNAPSHOT.read_text(encoding="utf-8"))
     for path, item in raw["paths"].items():
         for method, op in item.items():
-            snake = ".".join(
-                re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", part).lower()
-                for part in op["operationId"].split(".")
-            )
+            dotted = ".".join(snake(part) for part in op["operationId"].split("."))
             source = inspect.getsource(CALLS[(method.upper(), path)])
-            assert f"c.{snake}(" in source, (method.upper(), path, snake)
+            assert f"c.{dotted}(" in source, (method.upper(), path, dotted)
 
 
 def _method(client: Any, operation_id: str) -> Any:
     obj: Any = client
     for part in operation_id.split("."):
-        obj = getattr(obj, re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", part).lower())
+        obj = getattr(obj, snake(part))
     return obj
 
 
@@ -478,11 +553,11 @@ def test_every_cursor_list_has_an_iterator() -> None:
         schema = op["responses"]["200"]["content"].get("application/json", {}).get("schema", {})
         ref = schema.get("$ref", "")
         page = raw["components"]["schemas"][ref.rsplit("/", 1)[-1]] if ref else schema
-        if {"after", "before"} <= query and "has_more" in page.get("properties", {}):
+        if "after" in query and "has_more" in page.get("properties", {}):
             lists.append(op["operationId"])
             for client in (sync, async_):
                 method = _method(client, op["operationId"])
                 assert callable(getattr(method.__self__, method.__name__ + "_all", None)), op[
                     "operationId"
                 ]
-    assert len(lists) == 36
+    assert len(lists) == 37

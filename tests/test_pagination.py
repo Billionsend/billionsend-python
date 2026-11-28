@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import inspect
 import json
 from collections.abc import AsyncIterator, Iterator
 from typing import Any
@@ -193,3 +194,15 @@ async def test_async_bad_pages_raise(async_client: AsyncBillionSend, mock: Contr
     with pytest.raises(BillionSendError, match="The last item of the list page has no id"):
         await acollect(async_client.domains.list_all(), seen)
     assert seen == [IDS[0], ""]
+
+
+def test_the_invoices_are_walked_forward_by_the_id_of_the_last_one(
+    client: BillionSend, mock: ContractMock
+) -> None:
+    for ids, more in ((IDS[0:2], True), (IDS[2:3], False)):
+        mock.respond(
+            "GET", "/billing/invoices", json_body=page_body("/billing/invoices", ids, more)
+        )
+    assert [i["id"] for i in client.billing.invoices.list_all(limit=2)] == IDS[0:3]
+    assert [c.query for c in mock.calls] == [{"limit": ["2"]}, {"limit": ["2"], "after": [IDS[1]]}]
+    assert "before" not in inspect.signature(client.billing.invoices.list_all).parameters

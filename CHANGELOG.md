@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+The OpenAPI snapshot follows the published document (243 operations, up from 193). Nothing was removed.
+
+- New resources `billing` (`get`, `plans.list`, `plan.change`, `overage.set`, `addons.set`, `subscription.cancel` and `.resume`, `portal.create`, `invoices.list` with `invoices.list_all`), `team` (`get`, `update`, `members.list` / `.update` / `.remove`, `invitations.list` / `.create` / `.revoke` / `.send_again`), `notifications` (`get`, `preferences.set`, `addresses.add` / `.send_again` / `.remove`) and `exports` (`create`, `get`); `agent.billing` (`get`, `subscribe`, `pay_invoice`, `cancel`) for an unclaimed account; `subscribe` and `pay_invoice` answer 200, or 202 while the payment is pending.
+- `broadcasts.pause`, `.resume`, `.unschedule` and `.test`; `templates.versions.restore(id, version)` (`version` is an `int`: path parameters are typed from the document now); `domains.connect(id)`, `domains.forge.enable(id, params=None)` and `domains.verify(id, params=None)` (an optional body, `scope`); `webhooks.test(id)`; `contacts.unreachable.remove()`; `events.inbox.replay(id)` and `.replay_dead()`; `automations.runs.retry(id, run_id)` and `.retry_failed(id, params=None)`.
+- Inboxes: `forward_addresses` (`list`, `create`, `send_confirmation`, `delete`), `filters.set`, `webhook.set`, `threads.assign` and `messages.import_(inbox_id, message, received_at=..., thread_key=None, read=None)`, which writes one historic message into an inbox. `message` is the request body as `message/rfc822` (`bytes` or `str`); the same bytes sent again answer `duplicate`, so the request is repeated after a 5xx or a dropped connection. The method is `import_` because `import` is a Python keyword.
+- `billing.invoices.list` is a cursor list that only walks forward (`limit`, `after`): `invoices.list_all` takes no `before`. The generator makes an iterator for every list that takes `after` and answers `has_more`.
+- `emails.receiving.list` takes `start_date` and `end_date`. `Inbox` and `UpdateInboxRequest` carry `signature` and `deactivate_at`; `GetAutomationRunResponse` carries `status_reason`; `UsageResponse` carries `receiving`. A response made of several objects joined with `allOf` (`CreatedTeamInvitation`) is one `TypedDict` with all their fields, not `Any`.
+- Tests: the operation count (243) and the cursor-list count (37) follow the snapshot; the contract mock accepts a `message/rfc822` body and checks an integer path parameter as an integer.
+
 ## 0.4.0 (2026-11-28)
 
 The OpenAPI snapshot follows the published document (193 operations, up from 186).

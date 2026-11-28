@@ -21,6 +21,7 @@ from .resources import (
     AsyncApiKeysResource,
     AsyncAudiencesResource,
     AsyncAutomationsResource,
+    AsyncBillingResource,
     AsyncBrandResource,
     AsyncBroadcastGroupsResource,
     AsyncBroadcastsResource,
@@ -30,11 +31,14 @@ from .resources import (
     AsyncDomainsResource,
     AsyncEmailsResource,
     AsyncEventsResource,
+    AsyncExportsResource,
     AsyncInboxesResource,
     AsyncLogsResource,
+    AsyncNotificationsResource,
     AsyncOauthGrantsResource,
     AsyncSegmentsResource,
     AsyncSuppressionsResource,
+    AsyncTeamResource,
     AsyncTemplatesResource,
     AsyncTopicsResource,
     AsyncUnsubscribesResource,
@@ -43,6 +47,7 @@ from .resources import (
     AsyncWebhooksResource,
     AudiencesResource,
     AutomationsResource,
+    BillingResource,
     BrandResource,
     BroadcastGroupsResource,
     BroadcastsResource,
@@ -52,11 +57,14 @@ from .resources import (
     DomainsResource,
     EmailsResource,
     EventsResource,
+    ExportsResource,
     InboxesResource,
     LogsResource,
+    NotificationsResource,
     OauthGrantsResource,
     SegmentsResource,
     SuppressionsResource,
+    TeamResource,
     TemplatesResource,
     TopicsResource,
     UnsubscribesResource,
@@ -107,6 +115,10 @@ class BillionSend(SyncAPIClient):
     logs: LogsResource
     oauth_grants: OauthGrantsResource
     brand: BrandResource
+    billing: BillingResource
+    exports: ExportsResource
+    notifications: NotificationsResource
+    team: TeamResource
 
     def __init__(
         self,
@@ -150,6 +162,10 @@ class BillionSend(SyncAPIClient):
         self.logs = LogsResource(self)
         self.oauth_grants = OauthGrantsResource(self)
         self.brand = BrandResource(self)
+        self.billing = BillingResource(self)
+        self.exports = ExportsResource(self)
+        self.notifications = NotificationsResource(self)
+        self.team = TeamResource(self)
 
     def __enter__(self) -> BillionSend:
         return self
@@ -192,6 +208,10 @@ class AsyncBillionSend(AsyncAPIClient):
     logs: AsyncLogsResource
     oauth_grants: AsyncOauthGrantsResource
     brand: AsyncBrandResource
+    billing: AsyncBillingResource
+    exports: AsyncExportsResource
+    notifications: AsyncNotificationsResource
+    team: AsyncTeamResource
 
     def __init__(
         self,
@@ -235,6 +255,10 @@ class AsyncBillionSend(AsyncAPIClient):
         self.logs = AsyncLogsResource(self)
         self.oauth_grants = AsyncOauthGrantsResource(self)
         self.brand = AsyncBrandResource(self)
+        self.billing = AsyncBillingResource(self)
+        self.exports = AsyncExportsResource(self)
+        self.notifications = AsyncNotificationsResource(self)
+        self.team = AsyncTeamResource(self)
 
     async def __aenter__(self) -> AsyncBillionSend:
         return self

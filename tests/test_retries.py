@@ -456,3 +456,32 @@ def test_an_invalid_header_on_an_event_stream_is_refused(api: Any, mock: Contrac
 def test_a_plain_header_value_still_goes_out(api: Any, mock: ContractMock) -> None:
     api.call("emails.send", SEND, idempotency_key="welcome/order-1 ~!")
     assert mock.last.request.headers["idempotency-key"] == "welcome/order-1 ~!"
+
+
+MESSAGE = b"From: ana@example.com\r\nSubject: Old\r\n\r\nHello \xff\xfe\r\n"
+
+
+def test_an_imported_message_goes_out_as_its_bytes(client: BillionSend, mock: ContractMock) -> None:
+    client.inboxes.messages.import_(
+        "support@example.com", MESSAGE, received_at="2024-05-01T10:00:00Z", read=True
+    )
+    request = mock.last.request
+    assert request.content == MESSAGE
+    assert request.headers["content-type"] == "message/rfc822"
+    assert mock.last.query == {"received_at": ["2024-05-01T10:00:00Z"], "read": ["true"]}
+    client.inboxes.messages.import_(
+        "i", "Subject: text\r\n\r\nHi", received_at="2024-05-01T10:00:00Z"
+    )
+    assert mock.last.request.content == b"Subject: text\r\n\r\nHi"
+
+
+def test_an_import_is_repeated_after_a_5xx_or_a_dropped_connection(
+    client: BillionSend, mock: ContractMock, sleeps: Sleeps
+) -> None:
+    path = "/inboxes/{inbox_id}/messages/import"
+    mock.error("POST", path, 503, "service_unavailable", "busy")
+    mock.fail("POST", path, httpx.ConnectError("down"))
+    client.inboxes.messages.import_("i", MESSAGE, received_at="2024-05-01T10:00:00Z")
+    assert len(mock.calls) == 3
+    assert {c.request.content for c in mock.calls} == {MESSAGE}
+    assert "idempotency-key" not in mock.last.request.headers

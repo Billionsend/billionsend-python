@@ -59,6 +59,11 @@ JSON_TEXT = """JsonText: TypeAlias = str | dict[str, Any] | list[Any]
 # Header parameters -> keyword argument names.
 HEADER_KWARGS = {"x-batch-validation": "batch_validation"}
 
+# A request body that is one raw RFC 5322 message (``inboxes.messages.import``): sent as
+# the bytes it is, and repeated after a 5xx or a dropped connection, since the same bytes
+# sent again answer ``duplicate``.
+RAW_MESSAGE = "message/rfc822"
+
 # Taken as the ``idempotency_key`` keyword of every operation that declares it.
 IDEMPOTENCY_KEY_HEADER = "idempotency-key"
 
@@ -127,10 +132,27 @@ class TypeGen:
         self.named(name, self.schemas[name], fixed=True)
         return name
 
+    def merged(self, schema: dict[str, Any]) -> dict[str, Any] | None:
+        """One object schema from an ``allOf`` of several object schemas, else None."""
+        parts = schema.get("allOf", [])
+        if len(parts) < 2:
+            return None
+        objects = [self.resolve(part) for part in parts]
+        if not all(self.is_object(o) and o.get("properties") for o in objects):
+            return None
+        out: dict[str, Any] = {"type": "object", "properties": {}, "required": []}
+        if schema.get("description"):
+            out["description"] = schema["description"]
+        for obj in objects:
+            out["properties"].update(obj["properties"])
+            out["required"] += [r for r in obj.get("required", []) if r not in out["required"]]
+        return out
+
     def named(self, name: str, schema: dict[str, Any], *, fixed: bool = False) -> str:
         """Emit ``schema`` under ``name`` (a TypedDict or an alias) and return the name."""
         if not fixed:
             name = self.unique(name)
+        schema = self.merged(schema) or schema
         if self.is_object(schema) and schema.get("properties"):
             self.memo[id(schema)] = name
             self.typed_dict(name, schema)
@@ -201,6 +223,9 @@ class TypeGen:
             return self.component(schema["$ref"].rsplit("/", 1)[1])
         if len(schema.get("allOf", [])) == 1:
             return self.annotation(schema["allOf"][0], hint)
+        combined = self.merged(schema)
+        if combined is not None:
+            return self.annotation(combined, hint)
         if "anyOf" in schema or "oneOf" in schema:
             variants = schema.get("anyOf") or schema["oneOf"]
             names = self.variant_names(variants, hint)
@@ -316,6 +341,7 @@ class Operation:
     body_required: bool = False
     body_omit_when_none: bool = False
     body_form: bool = False
+    body_raw: str | None = None  # the content type of a body that is the raw message itself
     returns: str = "dict[str, Any]"
     stream: bool = False
     idempotency_key: bool = False
@@ -385,17 +411,28 @@ def build_operations(spec: dict[str, Any], types: TypeGen) -> list[Operation]:
         body = op.get("requestBody")
         if body:
             content = body["content"]
-            if "application/json" not in content:
-                if list(content) != ["multipart/form-data"]:
-                    raise SystemExit(f"{method} {path}: unsupported request body {list(content)}")
-                o.body_form = True
-            schema = (content.get("application/json") or content["multipart/form-data"])["schema"]
-            o.body_type = types.annotation(schema, hint + "Params")
-            resolved = types.resolve(schema)
-            o.body_required = bool(body.get("required")) or bool(
-                resolved.get("required") or "array" in TypeGen.types_of(resolved)
-            )
-            o.body_omit_when_none = body.get("required") is False
+            if list(content) == [RAW_MESSAGE]:
+                if content[RAW_MESSAGE]["schema"] != {"type": "string", "format": "binary"}:
+                    raise SystemExit(
+                        f"{method} {path}: the {RAW_MESSAGE} body is not a binary string"
+                    )
+                o.body_raw = RAW_MESSAGE
+            else:
+                if "application/json" not in content:
+                    if list(content) != ["multipart/form-data"]:
+                        raise SystemExit(
+                            f"{method} {path}: unsupported request body {list(content)}"
+                        )
+                    o.body_form = True
+                schema = (content.get("application/json") or content["multipart/form-data"])[
+                    "schema"
+                ]
+                o.body_type = types.annotation(schema, hint + "Params")
+                resolved = types.resolve(schema)
+                o.body_required = bool(body.get("required")) or bool(
+                    resolved.get("required") or "array" in TypeGen.types_of(resolved)
+                )
+                o.body_omit_when_none = body.get("required") is False
 
         success = [
             (code, resp) for code, resp in sorted(op["responses"].items()) if code.startswith("2")
@@ -421,7 +458,7 @@ def build_operations(spec: dict[str, Any], types: TypeGen) -> list[Operation]:
 
             # Cursor pagination: after/before and a {data, has_more} page of items with ids.
             query_names = {prm.name for prm in o.query_params}
-            if {"after", "before"} <= query_names and len(returns) == 1:
+            if "after" in query_names and len(returns) == 1:
                 page = types.resolve(success[0][1]["content"]["application/json"]["schema"])
                 props = page.get("properties", {})
                 items = types.resolve(props.get("data", {}).get("items", {}))
@@ -522,7 +559,9 @@ def render_resources(ops: list[Operation], is_async: bool, type_names: set[str])
 
 def signature(op: Operation, *, paginator: bool = False) -> list[str]:
     args = ["self"]
-    args += [f"{p.py}: str" for p in op.path_params]
+    args += [f"{p.py}: {p.ann}" for p in op.path_params]
+    if op.body_raw and not paginator:
+        args.append("message: bytes | str")
     if op.body_type and not paginator:
         args.append(
             f"params: {op.body_type}"
@@ -592,6 +631,12 @@ def render_method(op: Operation, is_async: bool, aw: str) -> list[str]:
             "\n\nSent with an ``Idempotency-Key``: ``idempotency_key`` when given, else"
             " one made up for this call, so that its retries never send twice."
         )
+    if op.body_raw:
+        doc += (
+            f"\n\n``message`` is the whole message as ``{op.body_raw}``, ``bytes`` or ``str``."
+            " The request is repeated after a 5xx or a dropped connection: the same bytes"
+            " sent again change nothing."
+        )
     doc += f"\n\n``{op.method} {op.path}``"
     lines += docstring(doc, "        ")
     kwargs = call_kwargs(op)
@@ -609,6 +654,8 @@ def render_method(op: Operation, is_async: bool, aw: str) -> list[str]:
         lines.append("        )")
         return lines
     call = [f'"{op.method}"', path_expr(op), *kwargs]
+    if op.body_raw:
+        call += ["raw=message", f'content_type="{op.body_raw}"', "repeatable=True"]
     if op.body_type:
         if op.body_form:
             call.append("form=params")
@@ -635,10 +682,11 @@ def render_paginator(op: Operation, is_async: bool) -> list[str]:
     head = "def"
     name = f"{op.name}_all"
     lines = [f"    {head} {name}(", *[f"        {a}," for a in sig], f"    ) -> {it}[{item}]:"]
+    two_way = any(p.name == "before" for p in op.query_params)
     lines += docstring(
         f"Iterate over every item of :meth:`{op.name}`, fetching pages as needed.\n\n"
-        "Walks in the list's own order, from ``after`` (or the first page) on; pass "
-        "``before`` instead to walk the other way.",
+        "Walks in the list's own order, from ``after`` (or the first page) on"
+        + ("; pass ``before`` instead to walk the other way." if two_way else "."),
         "        ",
     )
     args = [p.py for p in op.path_params]
@@ -647,7 +695,7 @@ def render_paginator(op: Operation, is_async: bool) -> list[str]:
     ] + [f"{p.py}={p.py}" for p in op.header_params]
     passthrough += [
         "after=after_",
-        "before=before_",
+        *(["before=before_"] if two_way else []),
         "extra_headers=extra_headers",
         "timeout=timeout",
     ]
@@ -660,7 +708,10 @@ def render_paginator(op: Operation, is_async: bool) -> list[str]:
     lines.append("")
     fn = "apaginate" if is_async else "paginate"
     kind = "AsyncIterator" if is_async else "Iterator"
-    lines.append(f'        return cast("{kind}[{item}]", {fn}(fetch, after=after, before=before))')
+    before_arg = "before" if two_way else "None"
+    lines.append(
+        f'        return cast("{kind}[{item}]", {fn}(fetch, after=after, before={before_arg}))'
+    )
     return lines
 
 

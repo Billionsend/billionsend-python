@@ -5,7 +5,7 @@ The official Python client for the [BillionSend](https://billionsend.com) API: s
 - Sync (`BillionSend`) and async (`AsyncBillionSend`) clients with the same resources and methods.
 - Fully typed: request parameters and responses are `TypedDict`s, checked by mypy in strict mode.
 - One dependency: [`httpx`](https://www.python-httpx.org/).
-- A method for every one of the API's 193 operations (the built-in snapshot of the API document has exactly the operations the published document has), sends that never go out twice, retries, auto-paging iterators, live event streams that resume where they stopped, and webhook signature verification.
+- A method for every one of the API's 243 operations (the built-in snapshot of the API document has exactly the operations the published document has), sends that never go out twice, retries, auto-paging iterators, live event streams that resume where they stopped, and webhook signature verification.
 
 Documentation: https://billionsend.com/docs (Python guide: https://billionsend.com/docs/sdks/python).
 
@@ -162,27 +162,32 @@ Deliveries come from the fixed IP `51.161.117.92` with the header `User-Agent: B
 | `emails` (`.attachments`) | send, batch, list, get, update, cancel, delete, insights, share, unshare; `attachments.list`, `attachments.get` |
 | `emails.metrics` | `client.emails.metrics(...)` is the time series; `metrics.clients`, `metrics.countries`, `metrics.links` break opens and clicks down |
 | `emails.receiving` (`.attachments`) | received mail: list, get, delete, reply, forward; attachments and their extracted text |
-| `domains` (`.claims`, `.unsubscribe_page.logo`) | create, list, get, update, delete, verify; `claims.create`, `claims.get`, `claims.verify`; `unsubscribe_page.logo.upload`, `unsubscribe_page.logo.delete` (the domain's own logo on its unsubscribe pages) |
+| `domains` (`.claims`, `.forge`, `.unsubscribe_page.logo`) | create, list, get, update, delete, verify, connect; `forge.enable`; `claims.create`, `claims.get`, `claims.verify`; `unsubscribe_page.logo.upload`, `unsubscribe_page.logo.delete` (the domain's own logo on its unsubscribe pages) |
 | `brand` (`.logo`) | the team's brand defaults for the hosted unsubscribe pages: `get`, `update`; `logo.upload`, `logo.delete` |
 | `api_keys` | create, list, update, delete |
-| `contacts` (`.topics`, `.segments`, `.batch`, `.imports`) | create, list, get, update, delete, preferences_link; `topics.list`, `topics.update`; `segments.list`, `segments.add`, `segments.remove`; `batch.create`, `batch.get`, `batch.remove`; `imports.create` (a CSV upload), `imports.list`, `imports.get` |
+| `contacts` (`.topics`, `.segments`, `.batch`, `.imports`) | create, list, get, update, delete, preferences_link; `unreachable.remove`; `topics.list`, `topics.update`; `segments.list`, `segments.add`, `segments.remove`; `batch.create`, `batch.get`, `batch.remove`; `imports.create` (a CSV upload), `imports.list`, `imports.get` |
 | `audiences.contacts` | contacts addressed through an audience: create, get, update, delete |
 | `contact_properties`, `segments` (`.contacts`), `topics` | contact data and grouping; `topics.list` and `contacts.topics.list` are cursor lists (`limit`, `after`, `before`) with `list_all` |
 | `broadcast_groups` | create, list, get, update, remove, send, cancel: one message sent from several of the team's sending domains, one broadcast per domain |
-| `broadcasts` | create, list, get, update, delete, send, duplicate, cancel, recipients, clicked_links; `dormant_check` and `include_dormant` on create, update and get switch the check for contacts who stopped opening |
-| `templates` | create, list, get, update, delete, publish, duplicate |
-| `webhooks` (`.events`) | create, list, get, update, delete, rotate_signing_secret; `events.list`, `events.get`, `events.replay`, `events.attempts.list` |
+| `broadcasts` | create, list, get, update, delete, send, duplicate, cancel, pause, resume, unschedule, test, recipients, clicked_links; `dormant_check` and `include_dormant` on create, update and get switch the check for contacts who stopped opening |
+| `templates` (`.versions`) | create, list, get, update, delete, publish, duplicate; `versions.restore(id, version)` |
+| `webhooks` (`.events`) | create, list, get, update, delete, test, rotate_signing_secret; `events.list`, `events.get`, `events.replay`, `events.attempts.list` |
 | `suppressions` (`.batch`), `unsubscribes` | suppression list (`batch.add` takes `emails` and `domains`, `batch.remove`; `list(kind="email" \| "domain" \| "all")`; an entry's `email` is `None` on a domain entry, and `removable` is `False` for a bounce or a complaint) and opt-outs (`unsubscribes.list`, `unsubscribes.create`) |
 | `verifications` | availability, estimate, create, list, get |
 | `usage`, `deliverability` | `usage.get()` is the account's usage (`emails.daily`, `emails.monthly`, `contacts`, `domains`, …) and `deliverability.get()` the sending health |
 | `deliverability.get()` | the team's standing, and each sending domain's own under `domains`; a paused domain answers 403 `domain_sending_paused`, a paused team 403 `sending_paused` |
-| `events` | custom events: create, list, get, update, remove, send |
-| `automations` (`.runs`) | create, list, get, update, remove, validate, duplicate, simulate, stop (`{"cancel_runs": True}` also cancels the runs already going), metrics; `runs.list`, `runs.get`, `runs.cancel` |
+| `events` (`.inbox`) | custom events: create, list, get, update, remove, send; `inbox.replay`, `inbox.replay_dead` for the inbox event log |
+| `automations` (`.runs`) | create, list, get, update, remove, validate, duplicate, simulate, stop (`{"cancel_runs": True}` also cancels the runs already going), metrics; `runs.list`, `runs.get`, `runs.cancel`, `runs.retry`, `runs.retry_failed` |
 | `logs`, `oauth_grants` | request logs (`list`, `get`) and OAuth grants (`list`, `revoke`) |
 | `inboxes` (`.events`) | create, list, get, update, delete, send; `events.stream`, `events.stream_inbox` |
 | `inboxes.agent` (`get`, `update`), `.safety` (`get`, `update`), `.labels` (create, list, update, delete), `.codes` (`latest`), `.quarantine` (`list`, `release`), `.drafts` (create, list, get, update, delete, send, reject) | inbox settings, labels, verification codes, held mail, drafts |
-| `inboxes.threads` (`.labels`, `.emails`) | list, search, get, update, delete; thread labels; messages, reply and forward |
-| `agent` | signup, status, claim_email |
+| `inboxes.forward_addresses`, `.filters` (`set`), `.webhook` (`set`), `.messages` (`import_`) | forwarding addresses (list, create, send_confirmation, delete), inbox filters, the inbox's own webhook, and `messages.import_(inbox, message, received_at=...)`, which writes one historic message (`bytes` or `str`, sent as `message/rfc822`) into an inbox |
+| `inboxes.threads` (`.labels`, `.emails`) | list, search, assign, get, update, delete; thread labels; messages, reply and forward |
+| `agent` (`.billing`) | signup, status, claim_email; `billing.get`, `billing.subscribe`, `billing.pay_invoice`, `billing.cancel` |
+| `billing` (`.plans`, `.plan`, `.overage`, `.addons`, `.subscription`, `.portal`, `.invoices`) | `get`; `plans.list`; `plan.change`; `overage.set`; `addons.set`; `subscription.cancel`, `subscription.resume`; `portal.create`; `invoices.list` and `invoices.list_all` (a cursor list, newest first, forward only) |
+| `team` (`.members`, `.invitations`) | `get`, `update`; `members.list`, `members.update`, `members.remove`; `invitations.list`, `invitations.create`, `invitations.revoke`, `invitations.send_again` |
+| `notifications` (`.preferences`, `.addresses`) | `get`; `preferences.set`; `addresses.add`, `addresses.send_again`, `addresses.remove` |
+| `exports` | create, get |
 
 Each method is named after its operation's `operationId` in the API document: `emails.receiving.attachments.list` is `client.emails.receiving.attachments.list`, with camelCase written in snake_case (`agent.claimEmail` is `client.agent.claim_email`, `oauthGrants.list` is `client.oauth_grants.list`).
 

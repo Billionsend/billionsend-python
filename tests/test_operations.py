@@ -34,6 +34,7 @@ from .conftest import Sleeps
 from .contract import HTTP_METHODS, SPEC, ContractMock, example, resolve
 
 AWKWARD = "a b/c+d@e.com é#?%25&=;,:"
+MESSAGE = b"From: ana@example.com\r\nSubject: Old\r\n\r\nHello\r\n"
 
 
 @dataclass
@@ -64,6 +65,12 @@ class Spec:
         return None
 
     @property
+    def raw_media(self) -> str | None:
+        """The content type of a body that is the raw message itself (``message/rfc822``)."""
+        body = self.raw.get("requestBody") or {}
+        return next((m for m in body.get("content", {}) if m == "message/rfc822"), None)
+
+    @property
     def is_form(self) -> bool:
         body = self.raw.get("requestBody") or {}
         return "multipart/form-data" in body.get("content", {})
@@ -90,7 +97,7 @@ class Spec:
     @property
     def cursor_list(self) -> bool:
         names = {p["name"] for p in self.query_params}
-        if self.method != "GET" or not {"after", "before"} <= names:
+        if self.method != "GET" or "after" not in names:
             return False
         for _, schema in self.success_codes():
             page = resolve(schema or {})
@@ -151,12 +158,14 @@ def kwarg_name(method: Any, name: str) -> str:
     raise AssertionError(f"{method} takes no argument for {name}: {list(parameters)}")
 
 
-def path_values(spec: Spec) -> list[str]:
+def path_values(spec: Spec) -> list[Any]:
     """One distinct value per path parameter, so that two of them swapped changes the request."""
     values = []
     for i, p in enumerate(spec.path_params):
         schema = resolve(p["schema"])
-        if schema.get("format") == "uuid":
+        if schema.get("type") == "integer":
+            values.append(native(schema) + i)
+        elif schema.get("format") == "uuid":
             values.append(f"0b6f5a2e-7c1d-4e8a-9f3b-2d4c6e8a{i:04x}")
         else:
             values.append(native(schema) if "format" in schema else f"{AWKWARD}{i}")
@@ -174,7 +183,7 @@ def invoke(
     query: dict[str, Any] | None = None,
     headers: dict[str, Any] | None = None,
     body: Any = None,
-    values: list[str] | None = None,
+    values: list[Any] | None = None,
     suffix: str = "",
 ) -> Any:
     method = api.method(spec.operation_id)
@@ -185,6 +194,8 @@ def invoke(
         positional.append(body if body is not None else example(spec.json_body, full=False))
     elif spec.is_form:
         positional.append({"file": ("a.csv", b"Email\na@example.com\n")})
+    elif spec.raw_media:
+        positional.append(MESSAGE)
     kwargs: dict[str, Any] = {}
     for name, value in {**required_query(spec), **(query or {}), **(headers or {})}.items():
         if spec.stream and name == "last_event_id":
@@ -215,10 +226,10 @@ def test_the_request_lands_where_the_contract_puts_it(
     expected: list[str] = []
     given = iter(values)
     for segment in spec.path.split("/")[1:]:
-        expected.append(next(given) if re.fullmatch(r"{\w+}", segment) else segment)
+        expected.append(str(next(given)) if re.fullmatch(r"{\w+}", segment) else segment)
     assert [unquote(s) for s in raw_path.split("/")[1:]] == expected
     assert mock.last.path_params == {
-        p["name"]: v for p, v in zip(spec.path_params, values, strict=True)
+        p["name"]: str(v) for p, v in zip(spec.path_params, values, strict=True)
     }
     # No query parameter that was not asked for, the required ones as the contract writes them.
     assert mock.last.query == {k: [wire(v)] for k, v in required_query(spec).items()}
@@ -226,6 +237,9 @@ def test_the_request_lands_where_the_contract_puts_it(
     if spec.json_body is not None:
         assert mock.last.body == body
         assert request.headers["content-type"] == "application/json"
+    elif spec.raw_media:
+        assert request.content == MESSAGE
+        assert request.headers["content-type"] == spec.raw_media
     else:
         assert request.content == b""
         assert "content-type" not in request.headers
@@ -365,8 +379,10 @@ EXPECTED_ERROR: dict[int, type[BillionSendError]] = {
     401: AuthenticationError,
     403: PermissionDeniedError,
     404: NotFoundError,
+    402: BillionSendError,
     409: ConflictError,
     410: BillionSendError,
+    413: BillionSendError,
     422: ValidationError,
     429: RateLimitError,
     503: APIError,
@@ -407,7 +423,7 @@ LISTS = [s for s in SPECS if s.cursor_list]
 
 
 def test_the_cursor_lists_are_the_ones_the_contract_declares() -> None:
-    assert len(LISTS) == 36
+    assert len(LISTS) == 37
 
 
 def _page(spec: Spec, ids: list[str], has_more: bool) -> dict[str, Any]:
@@ -423,7 +439,10 @@ def test_every_cursor_list_can_be_walked_both_ways(
     api: Api, mock: ContractMock, spec: Spec
 ) -> None:
     ids = [f"00000000-0000-4000-8000-{i:012d}" for i in range(1, 6)]
+    both = any(p["name"] == "before" for p in spec.query_params)
     for direction, cursor_name in (("forward", "after"), ("backward", "before")):
+        if direction == "backward" and not both:
+            continue  # a list with only ``after`` (the invoices) is walked forward
         mock.calls.clear()
         mock.respond(spec.method, spec.path, json_body=_page(spec, ids[:2], True))
         mock.respond(spec.method, spec.path, json_body=_page(spec, ids[2:5], False))

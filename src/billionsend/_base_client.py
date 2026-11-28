@@ -51,7 +51,7 @@ Timeout = float | httpx.Timeout
 QueryValue = str | int | float | bool | None
 
 
-def encode_path(value: str) -> str:
+def encode_path(value: str | int) -> str:
     """Encode one path segment (an id, or an inbox address such as support@example.com).
 
     An empty value is refused: ``/emails/`` is the list, so a missing id would
@@ -278,6 +278,7 @@ class BaseClient:
         *,
         auth: bool,
         has_body: bool,
+        content_type: str | None = None,
         accept: str = "application/json",
         idempotency_key: str | None = None,
         headers: Mapping[str, str | None] | None = None,
@@ -291,7 +292,9 @@ class BaseClient:
                     name="missing_api_key",
                 )
             out["Authorization"] = f"Bearer {self.api_key}"
-        if has_body:
+        if content_type is not None:
+            out["Content-Type"] = content_type
+        elif has_body:
             out["Content-Type"] = "application/json"
         if idempotency_key is not None:
             out["Idempotency-Key"] = idempotency_key
@@ -306,6 +309,7 @@ class BaseClient:
         *,
         auth: bool,
         has_body: bool,
+        content_type: str | None = None,
         idempotency_key: str | None,
         auto_idempotency_key: bool,
         extra_headers: Mapping[str, str] | None,
@@ -319,6 +323,7 @@ class BaseClient:
         out = self._headers(
             auth=auth,
             has_body=has_body,
+            content_type=content_type,
             idempotency_key=idempotency_key,
             headers=headers,
             extra_headers=extra_headers,
@@ -337,6 +342,7 @@ class BaseClient:
         method: str,
         keyed: bool,
         upload: bool = False,
+        repeatable: bool = False,
     ) -> float | None:
         """Seconds to wait before retrying after ``error``, or None to raise it.
 
@@ -346,12 +352,15 @@ class BaseClient:
         all, and for a keyed request whose first attempt is still running a 409
         concurrent_idempotent_requests. A multipart upload (``upload``) is treated as
         not safe to repeat whatever its method: a file object cannot be replayed, and
-        only a 429 or an idempotency key makes it retried.
+        only a 429 or an idempotency key makes it retried. A ``repeatable`` request is
+        retried like a ``PUT`` whatever its method: the API answers a repeat with the
+        first result.
         """
         if attempt >= self.max_retries:
             return None
         status = error.status_code
-        if status != 429 and (upload or method not in IDEMPOTENT_METHODS) and not keyed:
+        safe = repeatable or (not upload and method in IDEMPOTENT_METHODS)
+        if status != 429 and not safe and not keyed:
             return None
         if status == 429 or isinstance(error, APIConnectionError):
             pass
@@ -376,10 +385,15 @@ class BaseClient:
         query: Mapping[str, Any] | None,
         body: Any,
         form: Mapping[str, Any] | None,
+        raw: bytes | str | None,
         headers: dict[str, str],
         timeout: Timeout | None,
     ) -> httpx.Request:
-        content = None if body is None else json.dumps(body, separators=(",", ":")).encode()
+        content: bytes | None
+        if raw is not None:
+            content = raw.encode() if isinstance(raw, str) else raw
+        else:
+            content = None if body is None else json.dumps(body, separators=(",", ":")).encode()
         data, files = encode_form(form)
         effective = self.timeout if timeout is None else timeout
         return http.build_request(
@@ -444,6 +458,9 @@ class SyncAPIClient(BaseClient):
         headers: Mapping[str, str | None] | None = None,
         body: Any = None,
         form: Mapping[str, Any] | None = None,
+        raw: bytes | str | None = None,
+        content_type: str | None = None,
+        repeatable: bool = False,
         idempotency_key: str | None = None,
         auto_idempotency_key: bool = False,
         auth: bool = True,
@@ -452,7 +469,8 @@ class SyncAPIClient(BaseClient):
     ) -> Any:
         all_headers, keyed = self._request_headers(
             auth=auth,
-            has_body=body is not None,
+            has_body=body is not None or raw is not None,
+            content_type=content_type,
             idempotency_key=idempotency_key,
             auto_idempotency_key=auto_idempotency_key,
             headers=headers,
@@ -467,6 +485,7 @@ class SyncAPIClient(BaseClient):
                 query=query,
                 body=body,
                 form=form,
+                raw=raw,
                 headers=all_headers,
                 timeout=timeout,
             )
@@ -482,7 +501,12 @@ class SyncAPIClient(BaseClient):
                 error = error_from_response(response)
                 response.close()
             delay = self._retry_delay(
-                attempt, error, method=method, keyed=keyed, upload=form is not None
+                attempt,
+                error,
+                method=method,
+                keyed=keyed,
+                upload=form is not None,
+                repeatable=repeatable,
             )
             if delay is None:
                 raise error from cause
@@ -592,6 +616,9 @@ class AsyncAPIClient(BaseClient):
         headers: Mapping[str, str | None] | None = None,
         body: Any = None,
         form: Mapping[str, Any] | None = None,
+        raw: bytes | str | None = None,
+        content_type: str | None = None,
+        repeatable: bool = False,
         idempotency_key: str | None = None,
         auto_idempotency_key: bool = False,
         auth: bool = True,
@@ -600,7 +627,8 @@ class AsyncAPIClient(BaseClient):
     ) -> Any:
         all_headers, keyed = self._request_headers(
             auth=auth,
-            has_body=body is not None,
+            has_body=body is not None or raw is not None,
+            content_type=content_type,
             idempotency_key=idempotency_key,
             auto_idempotency_key=auto_idempotency_key,
             headers=headers,
@@ -615,6 +643,7 @@ class AsyncAPIClient(BaseClient):
                 query=query,
                 body=body,
                 form=form,
+                raw=raw,
                 headers=all_headers,
                 timeout=timeout,
             )
@@ -630,7 +659,12 @@ class AsyncAPIClient(BaseClient):
                 error = error_from_response(response)
                 await response.aclose()
             delay = self._retry_delay(
-                attempt, error, method=method, keyed=keyed, upload=form is not None
+                attempt,
+                error,
+                method=method,
+                keyed=keyed,
+                upload=form is not None,
+                repeatable=repeatable,
             )
             if delay is None:
                 raise error from cause

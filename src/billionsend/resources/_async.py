@@ -15,10 +15,19 @@ from .._streaming import AsyncEventStream
 from ..types import (
     AddContactSegmentResponse,
     AddInboxThreadLabelsRequest,
+    AddNotificationAddressRequest,
+    AddNotificationAddressResponse,
     AgentAccountStatus,
+    AgentBilling,
     AgentClaimEmail,
+    AgentPaymentProcessing,
+    AgentPlanCancel,
+    AgentPlanCancelRequest,
+    AgentPlanRequest,
     AgentSignupRequest,
     AgentSignupResponse,
+    AssignThreadRequest,
+    AssignThreadResponse,
     AutomationIdResponse,
     AutomationMetricsResponse,
     BatchAddSuppressionsRequest,
@@ -33,6 +42,7 @@ from ..types import (
     BatchRemoveContactsResponse,
     BatchRemoveSuppressionsRequest,
     BatchRemoveSuppressionsResponse,
+    Billing,
     Brand,
     BroadcastGroupIdResponse,
     BroadcastIdResponse,
@@ -40,8 +50,10 @@ from ..types import (
     CancelBroadcastGroupResponse,
     CancelBroadcastResponse,
     CancelEmailResponse,
+    CancelSubscriptionResponse,
     ClaimDomainRequest,
     ClientEngagementResponse,
+    ContactCleanupResponse,
     ContactIdResponse,
     ContactImport,
     ContactPreferencesLinkResponse,
@@ -59,13 +71,17 @@ from ..types import (
     CreateContactRequest,
     CreateDomainRequest,
     CreateDomainResponse,
+    CreatedTeamInvitation,
     CreateEventRequest,
     CreateEventResponse,
+    CreateExportRequest,
     CreateInboxDraftRequest,
+    CreateInboxForwardAddressRequest,
     CreateInboxLabelRequest,
     CreateInboxRequest,
     CreateSegmentRequest,
     CreateSuppressionRequest,
+    CreateTeamInvitationRequest,
     CreateTemplateRequest,
     CreateTopicRequest,
     CreateUnsubscribeRequest,
@@ -75,12 +91,15 @@ from ..types import (
     DeleteReceivedEmailResponse,
     DeliverabilityResponse,
     DomainClaim,
+    DomainConnectResponse,
     DuplicateBroadcastResponse,
     EmailInsightsResponse,
     EmailsMetricsResponse,
+    EnableForgeRequest,
     EstimateVerificationRequest,
     EstimateVerificationResponse,
     Event,
+    Export,
     GetAutomationResponse,
     GetAutomationRunResponse,
     GetBroadcastGroupResponse,
@@ -102,6 +121,8 @@ from ..types import (
     Inbox,
     InboxAgent,
     InboxDraft,
+    InboxFiltersResponse,
+    InboxForwardAddress,
     InboxForwardRequest,
     InboxLabel,
     InboxRelease,
@@ -113,6 +134,7 @@ from ..types import (
     InboxThread,
     InboxThreadEmail,
     InboxThreadLabels,
+    InboxWebhookResponse,
     LinkClicksResponse,
     ListApiKeysResponse,
     ListApiKeysResponseDataItem,
@@ -145,13 +167,17 @@ from ..types import (
     ListInboxDraftsResponseDataItem,
     ListInboxesResponse,
     ListInboxesResponseDataItem,
+    ListInboxForwardAddressesResponse,
     ListInboxLabelsResponse,
     ListInboxThreadEmailsResponse,
     ListInboxThreadsResponse,
     ListInboxThreadsResponseDataItem,
+    ListInvoicesResponse,
+    ListInvoicesResponseDataItem,
     ListLogsResponse,
     ListLogsResponseDataItem,
     ListOAuthGrantsResponse,
+    ListPlansResponse,
     ListQuarantinedEmailsResponse,
     ListQuarantinedEmailsResponseDataItem,
     ListReceivedAttachmentsResponse,
@@ -164,6 +190,8 @@ from ..types import (
     ListSentAttachmentsResponseDataItem,
     ListSuppressionsResponse,
     ListSuppressionsResponseDataItem,
+    ListTeamInvitationsResponse,
+    ListTeamMembersResponse,
     ListTemplatesResponse,
     ListTemplatesResponseDataItem,
     ListTopicsResponse,
@@ -179,10 +207,19 @@ from ..types import (
     ListWebhooksResponse,
     ListWebhooksResponseDataItem,
     LogoResponse,
+    MessagesImportResponse,
+    MessagesImportResponse2,
+    NotificationSettings,
     OAuthGrant,
+    OverageResponse,
+    PauseBroadcastResponse,
+    PlanChangeRequest,
+    PlanChangeResponse,
+    PortalSessionResponse,
     ReceivedEmailForwardRequest,
     ReceivedEmailReplyRequest,
     ReceivedEmailSendResponse,
+    ReceivingFilters,
     ReleaseQuarantinedRequest,
     RemoveApiKeyResponse,
     RemoveAutomationResponse,
@@ -194,17 +231,28 @@ from ..types import (
     RemoveDomainResponse,
     RemoveEmailResponse,
     RemoveEventResponse,
+    RemoveInboxForwardAddressResponse,
     RemoveInboxLabelResponse,
     RemoveInboxResponse,
     RemoveInboxThreadResponse,
     RemoveLogoResponse,
+    RemoveNotificationAddressResponse,
     RemoveSegmentResponse,
     RemoveSuppressionResponse,
+    RemoveTeamMemberResponse,
     RemoveTemplateResponse,
     RemoveTopicResponse,
     RemoveWebhookResponse,
+    ReplayDeadEventsResponse,
+    ReplayEventResponse,
     ReplayWebhookEventResponse,
+    ResumeBroadcastResponse,
+    ResumeSubscriptionResponse,
+    RetryAutomationRunResponse,
+    RetryFailedAutomationRunsRequest,
+    RetryFailedAutomationRunsResponse,
     RevokeOAuthGrantResponse,
+    RevokeTeamInvitationResponse,
     RotateWebhookSecretRequest,
     RotateWebhookSecretResponse,
     SearchInboxThreadsResponse,
@@ -218,7 +266,15 @@ from ..types import (
     SendEventRequest,
     SendEventResponse,
     SendInboxDraftRequest,
+    SendNotificationAddressAgainResponse,
+    SendTeamInvitationAgainResponse,
+    SetAddonPacksRequest,
+    SetAddonPacksResponse,
     SetInboxThreadLabelsRequest,
+    SetInboxWebhookRequest,
+    SetNotificationPreferenceRequest,
+    SetNotificationPreferenceResponse,
+    SetOverageRequest,
     ShareEmailRequest,
     ShareEmailResponse,
     SimulateAutomationRequest,
@@ -228,9 +284,13 @@ from ..types import (
     StopAutomationRequest,
     StopAutomationResponse,
     SuppressionIdResponse,
+    Team,
     TemplateIdResponse,
+    TestBroadcastResponse,
+    TestWebhookResponse,
     TopicIdResponse,
     TopicResponse,
+    UnscheduleBroadcastResponse,
     UnshareEmailResponse,
     UnsubscribeResponse,
     UpdateApiKeyRequest,
@@ -255,6 +315,9 @@ from ..types import (
     UpdateInboxRequest,
     UpdateInboxThreadRequest,
     UpdateSegmentRequest,
+    UpdateTeamMemberRequest,
+    UpdateTeamMemberResponse,
+    UpdateTeamRequest,
     UpdateTemplateRequest,
     UpdateTopicRequest,
     UpdateWebhookRequest,
@@ -265,6 +328,7 @@ from ..types import (
     VerificationAvailabilityResponse,
     VerificationCode,
     VerificationRun,
+    VerifyDomainRequest,
     WebhookIdResponse,
 )
 
@@ -768,6 +832,124 @@ class AsyncWebhooksEventsAttemptsResource:
         )
 
 
+class AsyncAgentBillingResource:
+    """Operations on agent billing."""
+
+    def __init__(self, client: AsyncAPIClient) -> None:
+        self._client = client
+
+    async def get(
+        self,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> AgentBilling:
+        """Get the account's plan and what it owes.
+
+        BillionSend extension, for an account an agent signed up for and nobody has
+        claimed. The plan it has, the plans it can buy and their prices, the invoice
+        that is due (pay it with `POST /agent/billing/invoice`; the plan is canceled 3
+        days after its due date if it is still unpaid) and the latest payments. A
+        claimed account answers 409 `already_claimed`: it pays in the dashboard.
+
+        ``GET /agent/billing``
+        """
+        response = await self._client.request(
+            "GET",
+            "/agent/billing",
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("AgentBilling", response)
+
+    async def subscribe(
+        self,
+        params: AgentPlanRequest,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> AgentBilling | AgentPaymentProcessing:
+        """Buy a plan.
+
+        BillionSend extension, for an unclaimed account. Buys the plan at the price `GET
+        /agent/billing` lists; once it is applied the account takes the plan's limits
+        and sends from its shared-domain inbox, with no checkout page and no person (a
+        stablecoin payment needs no one at all). The plan is billed by invoice: each
+        period's invoice is due 7 days after it opens, and `POST /agent/billing/invoice`
+        pays it. Overage is off, so sending stops at the plan's included volume. The
+        payment is a machine payment (https://mpp.dev): without a credential the answer
+        is HTTP 402 with a `WWW-Authenticate: Payment` challenge; pay it (a card through
+        Stripe's Link wallet, or a stablecoin) and repeat the request with the
+        credential in the `Payment-Authorization` header (the `Authorization` header
+        stays your API key). A card payment needs a person to approve it in the Link
+        wallet; a stablecoin payment needs no one (Stripe opens it to US accounts,
+        outside New York, and by request elsewhere).
+
+        ``POST /agent/billing/plan``
+        """
+        response = await self._client.request(
+            "POST",
+            "/agent/billing/plan",
+            body=params,
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("AgentBilling | AgentPaymentProcessing", response)
+
+    async def pay_invoice(
+        self,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> AgentBilling | AgentPaymentProcessing:
+        """Pay the invoice that is due.
+
+        BillionSend extension, for an unclaimed account. Pays the oldest open invoice of
+        the plan (`payment_due` in `GET /agent/billing`) for exactly what it still owes.
+        An invoice left unpaid 3 days past its due date cancels the plan. The payment is
+        a machine payment (https://mpp.dev): without a credential the answer is HTTP 402
+        with a `WWW-Authenticate: Payment` challenge; pay it (a card through Stripe's
+        Link wallet, or a stablecoin) and repeat the request with the credential in the
+        `Payment-Authorization` header (the `Authorization` header stays your API key).
+        A card payment needs a person to approve it in the Link wallet; a stablecoin
+        payment needs no one (Stripe opens it to US accounts, outside New York, and by
+        request elsewhere).
+
+        ``POST /agent/billing/invoice``
+        """
+        response = await self._client.request(
+            "POST",
+            "/agent/billing/invoice",
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("AgentBilling | AgentPaymentProcessing", response)
+
+    async def cancel(
+        self,
+        params: AgentPlanCancelRequest | None = None,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> AgentPlanCancel:
+        """End the plan when the paid period ends.
+
+        BillionSend extension, for an unclaimed account. Ends the plan when the period
+        already paid for ends; nothing is refunded and nothing stops before then.
+        `cancel: false` takes it back.
+
+        ``POST /agent/billing/cancel``
+        """
+        response = await self._client.request(
+            "POST",
+            "/agent/billing/cancel",
+            body=params,
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("AgentPlanCancel", response)
+
+
 class AsyncAudiencesContactsResource:
     """Operations on audiences contacts."""
 
@@ -975,6 +1157,314 @@ class AsyncAutomationsRunsResource:
             timeout=timeout,
         )
         return cast("CancelAutomationRunResponse", response)
+
+    async def retry(
+        self,
+        id: str,
+        run_id: str,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> RetryAutomationRunResponse:
+        """Retry a run that failed on our side.
+
+        BillionSend extension. Retries one run that failed with an internal error: it
+        goes on from where it stood and the steps it finished are not run again. A run
+        that failed for any other reason, or is not failed, answers 409.
+
+        ``POST /automations/{id}/runs/{run_id}/retry``
+        """
+        response = await self._client.request(
+            "POST",
+            f"/automations/{encode_path(id)}/runs/{encode_path(run_id)}/retry",
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("RetryAutomationRunResponse", response)
+
+    async def retry_failed(
+        self,
+        id: str,
+        params: RetryFailedAutomationRunsRequest | None = None,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> RetryFailedAutomationRunsResponse:
+        """Retry every run that failed on our side.
+
+        BillionSend extension. Retries every run of the automation that failed with an
+        internal error within the last `days` (all of them without it), each from where
+        it stood.
+
+        ``POST /automations/{id}/runs/retry-failed``
+        """
+        response = await self._client.request(
+            "POST",
+            f"/automations/{encode_path(id)}/runs/retry-failed",
+            body=params,
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("RetryFailedAutomationRunsResponse", response)
+
+
+class AsyncBillingAddonsResource:
+    """Operations on billing addons."""
+
+    def __init__(self, client: AsyncAPIClient) -> None:
+        self._client = client
+
+    async def set(
+        self,
+        params: SetAddonPacksRequest,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> SetAddonPacksResponse:
+        """Set the number of add-on packs.
+
+        Sets how many units of one add-on the subscription holds: packs of ten sending
+        domains (`domains`), packs of ten inboxes (`inboxes`), or single dedicated IPs
+        (`dedicated_ips`, Scale plan only, at most 10); 0 removes them. More is charged
+        at once, prorated, and applies when paid (`payment_required` hands back the
+        invoice page when the bank declines); fewer applies at once. Needs a live
+        subscription and the owner or admin role; buying waits out a hold, like moving
+        up a plan.
+
+        ``PUT /billing/addons``
+        """
+        response = await self._client.request(
+            "PUT",
+            "/billing/addons",
+            body=params,
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("SetAddonPacksResponse", response)
+
+
+class AsyncBillingInvoicesResource:
+    """Operations on billing invoices."""
+
+    def __init__(self, client: AsyncAPIClient) -> None:
+        self._client = client
+
+    async def list(
+        self,
+        *,
+        limit: int | None = None,
+        after: str | None = None,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> ListInvoicesResponse:
+        """List invoices.
+
+        The team's invoices, newest first, with the hosted page and the PDF of each.
+        Needs the owner or admin role.
+
+        ``GET /billing/invoices``
+        """
+        response = await self._client.request(
+            "GET",
+            "/billing/invoices",
+            query={"limit": limit, "after": after},
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("ListInvoicesResponse", response)
+
+    def list_all(
+        self,
+        *,
+        limit: int | None = None,
+        after: str | None = None,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> AsyncIterator[ListInvoicesResponseDataItem]:
+        """Iterate over every item of :meth:`list`, fetching pages as needed.
+
+        Walks in the list's own order, from ``after`` (or the first page) on.
+        """
+
+        async def fetch(after_: str | None, before_: str | None) -> object:
+            return await self.list(
+                limit=limit,
+                after=after_,
+                extra_headers=extra_headers,
+                timeout=timeout,
+            )
+
+        return cast(
+            "AsyncIterator[ListInvoicesResponseDataItem]",
+            apaginate(fetch, after=after, before=None),
+        )
+
+
+class AsyncBillingOverageResource:
+    """Operations on billing overage."""
+
+    def __init__(self, client: AsyncAPIClient) -> None:
+        self._client = client
+
+    async def set(
+        self,
+        params: SetOverageRequest,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> OverageResponse:
+        """Switch overage on or off.
+
+        Overage bills the emails sent past the plan's included volume instead of
+        refusing them. It needs a live monthly subscription. Needs the owner or admin
+        role.
+
+        ``PUT /billing/overage``
+        """
+        response = await self._client.request(
+            "PUT",
+            "/billing/overage",
+            body=params,
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("OverageResponse", response)
+
+
+class AsyncBillingPlanResource:
+    """Operations on billing plan."""
+
+    def __init__(self, client: AsyncAPIClient) -> None:
+        self._client = client
+
+    async def change(
+        self,
+        params: PlanChangeRequest,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> PlanChangeResponse:
+        """Change the plan.
+
+        Moves the team to another plan or billing interval. With no live subscription
+        the answer is a Checkout page to pay at (`checkout_required`); with one, a move
+        up is charged at once and applies when paid, and a move down applies when the
+        paid period ends. Needs the owner or admin role.
+
+        ``POST /billing/plan``
+        """
+        response = await self._client.request(
+            "POST",
+            "/billing/plan",
+            body=params,
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("PlanChangeResponse", response)
+
+
+class AsyncBillingPlansResource:
+    """Operations on billing plans."""
+
+    def __init__(self, client: AsyncAPIClient) -> None:
+        self._client = client
+
+    async def list(
+        self,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> ListPlansResponse:
+        """List the plans.
+
+        The plans a team can be on, cheapest first, with what each includes and costs.
+
+        ``GET /billing/plans``
+        """
+        response = await self._client.request(
+            "GET",
+            "/billing/plans",
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("ListPlansResponse", response)
+
+
+class AsyncBillingPortalResource:
+    """Operations on billing portal."""
+
+    def __init__(self, client: AsyncAPIClient) -> None:
+        self._client = client
+
+    async def create(
+        self,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> PortalSessionResponse:
+        """Open the billing portal.
+
+        A short-lived link to Stripe's customer portal, where the card and the billing
+        details change. Needs the owner or admin role.
+
+        ``POST /billing/portal``
+        """
+        response = await self._client.request(
+            "POST",
+            "/billing/portal",
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("PortalSessionResponse", response)
+
+
+class AsyncBillingSubscriptionResource:
+    """Operations on billing subscription."""
+
+    def __init__(self, client: AsyncAPIClient) -> None:
+        self._client = client
+
+    async def cancel(
+        self,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> CancelSubscriptionResponse:
+        """Cancel at the end of the period.
+
+        Ends the subscription when its last paid period ends; the plan stays until then.
+        Needs the owner or admin role.
+
+        ``POST /billing/cancel``
+        """
+        response = await self._client.request(
+            "POST",
+            "/billing/cancel",
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("CancelSubscriptionResponse", response)
+
+    async def resume(
+        self,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> ResumeSubscriptionResponse:
+        """Take a cancellation back.
+
+        Takes a scheduled cancellation back: the subscription keeps renewing. Needs the
+        owner or admin role.
+
+        ``POST /billing/resume``
+        """
+        response = await self._client.request(
+            "POST",
+            "/billing/resume",
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("ResumeSubscriptionResponse", response)
 
 
 class AsyncBrandLogoResource:
@@ -1426,6 +1916,39 @@ class AsyncContactsTopicsResource:
         return cast("UpdateContactTopicsResponse", response)
 
 
+class AsyncContactsUnreachableResource:
+    """Operations on contacts unreachable."""
+
+    def __init__(self, client: AsyncAPIClient) -> None:
+        self._client = client
+
+    async def remove(
+        self,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> ContactCleanupResponse:
+        """Delete the contacts your mail never reaches.
+
+        Deletes every contact that is unsubscribed from the whole team or covered by a
+        suppression (a hard bounce, a complaint, a manual or invalid-address entry, or
+        an entry for its domain), as a background job in batches. The opt-outs and
+        suppressions stay, so importing the same addresses again is blocked the same; it
+        makes room under the plan's contact limit. A contact that opted out of one
+        sending domain only still receives mail from your other domains and is kept.
+        `pending` says whether batches are left to finish in the background.
+
+        ``POST /contacts/unreachable/delete``
+        """
+        response = await self._client.request(
+            "POST",
+            "/contacts/unreachable/delete",
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("ContactCleanupResponse", response)
+
+
 class AsyncDomainsClaimsResource:
     """Operations on domains claims."""
 
@@ -1506,6 +2029,39 @@ class AsyncDomainsClaimsResource:
             timeout=timeout,
         )
         return cast("DomainClaim", response)
+
+
+class AsyncDomainsForgeResource:
+    """Operations on domains forge."""
+
+    def __init__(self, client: AsyncAPIClient) -> None:
+        self._client = client
+
+    async def enable(
+        self,
+        id: str,
+        params: EnableForgeRequest | None = None,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> GetDomainResponse:
+        """Enable Forge on a domain.
+
+        The body `{ custom_return_path }` is optional. Forge would move a domain's
+        sending and receiving onto a separate mail infrastructure; BillionSend sends
+        through SES and receives on its own mail servers, so there is nothing to move a
+        domain onto and this always answers 422 forge_unavailable.
+
+        ``POST /domains/{id}/forge``
+        """
+        response = await self._client.request(
+            "POST",
+            f"/domains/{encode_path(id)}/forge",
+            body=params,
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("GetDomainResponse", response)
 
 
 class AsyncDomainsUnsubscribePageResource:
@@ -1856,6 +2412,8 @@ class AsyncEmailsReceivingResource:
         before: str | None = None,
         wait: int | None = None,
         since: str | None = None,
+        start_date: str | None = None,
+        end_date: str | None = None,
         inbox_id: str | None = None,
         to: str | None = None,
         from_: str | None = None,
@@ -1891,6 +2449,8 @@ class AsyncEmailsReceivingResource:
                 "before": before,
                 "wait": wait,
                 "since": since,
+                "start_date": start_date,
+                "end_date": end_date,
                 "inbox_id": inbox_id,
                 "to": to,
                 "from": from_,
@@ -1912,6 +2472,8 @@ class AsyncEmailsReceivingResource:
         before: str | None = None,
         wait: int | None = None,
         since: str | None = None,
+        start_date: str | None = None,
+        end_date: str | None = None,
         inbox_id: str | None = None,
         to: str | None = None,
         from_: str | None = None,
@@ -1933,6 +2495,8 @@ class AsyncEmailsReceivingResource:
                 limit=limit,
                 wait=wait,
                 since=since,
+                start_date=start_date,
+                end_date=end_date,
                 inbox_id=inbox_id,
                 to=to,
                 from_=from_,
@@ -2006,6 +2570,57 @@ class AsyncEmailsReceivingResource:
         return cast("DeleteReceivedEmailResponse", response)
 
 
+class AsyncEventsInboxResource:
+    """Operations on events inbox."""
+
+    def __init__(self, client: AsyncAPIClient) -> None:
+        self._client = client
+
+    async def replay(
+        self,
+        id: str,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> ReplayEventResponse:
+        """Replay one event the matcher gave up on.
+
+        BillionSend extension. Sends one dead or dropped event of the automation event
+        inbox back to the matcher, which starts or wakes the runs that listen for it.
+        Any other event answers 409.
+
+        ``POST /events/inbox/{id}/replay``
+        """
+        response = await self._client.request(
+            "POST",
+            f"/events/inbox/{encode_path(id)}/replay",
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("ReplayEventResponse", response)
+
+    async def replay_dead(
+        self,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> ReplayDeadEventsResponse:
+        """Replay every dead event.
+
+        BillionSend extension. Sends every dead event of the last 14 days (the inbox's
+        window) back to the matcher.
+
+        ``POST /events/inbox/replay-dead``
+        """
+        response = await self._client.request(
+            "POST",
+            "/events/inbox/replay-dead",
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("ReplayDeadEventsResponse", response)
+
+
 class AsyncInboxesAgentResource:
     """Operations on inboxes agent."""
 
@@ -2022,9 +2637,17 @@ class AsyncInboxesAgentResource:
         """Get agent settings.
 
         The instructions, tone and allowed actions saved for this inbox's agent; empty
-        until a first update. BillionSend stores these settings and runs no agent of its
-        own: your own agent reads them (an inbox-scoped key can read its inbox's) and
-        acts on the inbox through the API or MCP.
+        until a first update. With actions switched on, the inbox's built-in agent reads
+        each message delivered into it (not spam, not held, not marked suspicious) and,
+        under these instructions and tone, does only those actions: draft a reply or a
+        forward, put existing labels on the thread, give it to a team member, or file it
+        under spam, archive or trash. It never sends: a draft waits for a person or your
+        own agent, which can also read these settings (an inbox-scoped key can read its
+        inbox's). A forward draft goes only to team members, owner addresses or
+        addresses written in the instructions. Turns are capped per inbox and per team
+        each UTC day by plan; past a cap the message stays as it arrived. Every action
+        is in the inbox activity as the agent, and a webhook it causes carries `source:
+        agent`.
 
         ``GET /inboxes/{inbox_id}/agent``
         """
@@ -2048,10 +2671,18 @@ class AsyncInboxesAgentResource:
 
         Saves the instructions, tone and allowed actions of this inbox's agent. Send at
         least one field; a field left out keeps its value, `null` clears instructions or
-        tone, and `actions` replaces the list. BillionSend stores these settings and
-        runs no agent of its own: your own agent reads them (an inbox-scoped key can
-        read its inbox's) and acts on the inbox through the API or MCP. Needs a
-        developer role; an inbox-scoped key cannot change them.
+        tone, and `actions` replaces the list. With actions switched on, the inbox's
+        built-in agent reads each message delivered into it (not spam, not held, not
+        marked suspicious) and, under these instructions and tone, does only those
+        actions: draft a reply or a forward, put existing labels on the thread, give it
+        to a team member, or file it under spam, archive or trash. It never sends: a
+        draft waits for a person or your own agent, which can also read these settings
+        (an inbox-scoped key can read its inbox's). A forward draft goes only to team
+        members, owner addresses or addresses written in the instructions. Turns are
+        capped per inbox and per team each UTC day by plan; past a cap the message stays
+        as it arrived. Every action is in the inbox activity as the agent, and a webhook
+        it causes carries `source: agent`. Needs a developer role; an inbox-scoped key
+        cannot change them.
 
         ``PATCH /inboxes/{inbox_id}/agent``
         """
@@ -2407,6 +3038,143 @@ class AsyncInboxesEventsResource:
         )
 
 
+class AsyncInboxesFiltersResource:
+    """Operations on inboxes filters."""
+
+    def __init__(self, client: AsyncAPIClient) -> None:
+        self._client = client
+
+    async def set(
+        self,
+        inbox_id: str,
+        params: ReceivingFilters,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> InboxFiltersResponse:
+        """Set an inbox's receiving filters.
+
+        BillionSend extension: the three filters of what the inbox receives, each one of
+        the dashboard's choices or null for none: reject mail at or above a spam score,
+        strip attachments over a size (MB), and how long the raw message is kept (days).
+        Replaces all three. Needs the owner, admin or developer role.
+
+        ``PUT /inboxes/{inbox_id}/filters``
+        """
+        response = await self._client.request(
+            "PUT",
+            f"/inboxes/{encode_path(inbox_id)}/filters",
+            body=params,
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("InboxFiltersResponse", response)
+
+
+class AsyncInboxesForwardAddressesResource:
+    """Operations on inboxes forward addresses."""
+
+    def __init__(self, client: AsyncAPIClient) -> None:
+        self._client = client
+
+    async def list(
+        self,
+        inbox_id: str,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> ListInboxForwardAddressesResponse:
+        """List forward addresses.
+
+        BillionSend extension: the addresses outside the team the inbox may forward to,
+        confirmed or waiting for their person's confirmation.
+
+        ``GET /inboxes/{inbox_id}/forward-addresses``
+        """
+        response = await self._client.request(
+            "GET",
+            f"/inboxes/{encode_path(inbox_id)}/forward-addresses",
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("ListInboxForwardAddressesResponse", response)
+
+    async def create(
+        self,
+        inbox_id: str,
+        params: CreateInboxForwardAddressRequest,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> InboxForwardAddress:
+        """Add a forward address.
+
+        BillionSend extension: adds an address outside the team and emails it a
+        confirmation link. Nothing is forwarded to it, and forward_to cannot name it,
+        until its person follows the link; following it adds the address to forward_to.
+        An inbox holds up to 5; a team adds up to 20 an hour. Every copy forwarded
+        counts as a sent email in the team's quota. Needs the owner, admin or developer
+        role, or a full access team key.
+
+        ``POST /inboxes/{inbox_id}/forward-addresses``
+        """
+        response = await self._client.request(
+            "POST",
+            f"/inboxes/{encode_path(inbox_id)}/forward-addresses",
+            body=params,
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("InboxForwardAddress", response)
+
+    async def send_confirmation(
+        self,
+        inbox_id: str,
+        address_id: str,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> InboxForwardAddress:
+        """Send the confirmation email again.
+
+        BillionSend extension: mails the link again to an address still waiting, at most
+        5 times in all and 2 minutes apart.
+
+        ``POST /inboxes/{inbox_id}/forward-addresses/{address_id}/confirmation``
+        """
+        response = await self._client.request(
+            "POST",
+            f"/inboxes/{encode_path(inbox_id)}/forward-addresses/{encode_path(address_id)}/confirmation",
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("InboxForwardAddress", response)
+
+    async def delete(
+        self,
+        inbox_id: str,
+        address_id: str,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> RemoveInboxForwardAddressResponse:
+        """Remove a forward address.
+
+        BillionSend extension: also takes it out of the inbox's forward_to, so nothing
+        is forwarded to it again. Needs the owner, admin or developer role, or a full
+        access team key.
+
+        ``DELETE /inboxes/{inbox_id}/forward-addresses/{address_id}``
+        """
+        response = await self._client.request(
+            "DELETE",
+            f"/inboxes/{encode_path(inbox_id)}/forward-addresses/{encode_path(address_id)}",
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("RemoveInboxForwardAddressResponse", response)
+
+
 class AsyncInboxesLabelsResource:
     """Operations on inboxes labels."""
 
@@ -2501,6 +3269,55 @@ class AsyncInboxesLabelsResource:
             timeout=timeout,
         )
         return cast("RemoveInboxLabelResponse", response)
+
+
+class AsyncInboxesMessagesResource:
+    """Operations on inboxes messages."""
+
+    def __init__(self, client: AsyncAPIClient) -> None:
+        self._client = client
+
+    async def import_(
+        self,
+        inbox_id: str,
+        message: bytes | str,
+        *,
+        received_at: str,
+        thread_key: str | None = None,
+        read: bool | Literal["true", "false"] | None = None,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> MessagesImportResponse | MessagesImportResponse2:
+        """Import a message.
+
+        Writes one historic message, sent as the request body in RFC 5322 form
+        (`Content-Type: message/rfc822`, at most 25 MiB), into the inbox: for moving a
+        mailbox over from another provider. It is not receiving: the message spends no
+        receiving allowance, is not screened, judged or forwarded, and announces nothing
+        (no `email.received`, no `inbox.*` event, nothing on the stream), but it is
+        searchable, threaded and readable over the thread routes and IMAP like any other
+        message. The plan's message size and storage cap still apply, and a message
+        older than the team's received-mail retention window is refused, since the next
+        retention pass would remove it. Sending the same bytes to the same inbox again
+        changes nothing and answers `duplicate`.
+
+        ``message`` is the whole message as ``message/rfc822``, ``bytes`` or ``str``.
+        The request is repeated after a 5xx or a dropped connection: the same bytes sent
+        again change nothing.
+
+        ``POST /inboxes/{inbox_id}/messages/import``
+        """
+        response = await self._client.request(
+            "POST",
+            f"/inboxes/{encode_path(inbox_id)}/messages/import",
+            query={"received_at": received_at, "thread_key": thread_key, "read": read},
+            raw=message,
+            content_type="message/rfc822",
+            repeatable=True,
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("MessagesImportResponse | MessagesImportResponse2", response)
 
 
 class AsyncInboxesQuarantineResource:
@@ -2929,6 +3746,171 @@ class AsyncInboxesThreadsResource:
         )
         return cast("RemoveInboxThreadResponse", response)
 
+    async def assign(
+        self,
+        inbox_id: str,
+        thread_id: str,
+        params: AssignThreadRequest,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> AssignThreadResponse:
+        """Assign a thread.
+
+        BillionSend extension: gives the thread to a member of the team (`user_id`, as
+        `GET /team/members` lists them), or to nobody with `user_id: null`. Any member's
+        team key may.
+
+        ``PUT /inboxes/{inbox_id}/threads/{thread_id}/assignee``
+        """
+        response = await self._client.request(
+            "PUT",
+            f"/inboxes/{encode_path(inbox_id)}/threads/{encode_path(thread_id)}/assignee",
+            body=params,
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("AssignThreadResponse", response)
+
+
+class AsyncInboxesWebhookResource:
+    """Operations on inboxes webhook."""
+
+    def __init__(self, client: AsyncAPIClient) -> None:
+        self._client = client
+
+    async def set(
+        self,
+        inbox_id: str,
+        params: SetInboxWebhookRequest,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> InboxWebhookResponse:
+        """Choose the webhook that hears an inbox.
+
+        BillionSend extension: makes one enabled webhook endpoint that takes received-
+        mail events the one that hears this inbox's new mail, or none with `endpoint_id:
+        null`. An endpoint that takes every inbox needs no entry and is left alone.
+        Needs the owner, admin or developer role.
+
+        ``PUT /inboxes/{inbox_id}/webhook``
+        """
+        response = await self._client.request(
+            "PUT",
+            f"/inboxes/{encode_path(inbox_id)}/webhook",
+            body=params,
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("InboxWebhookResponse", response)
+
+
+class AsyncNotificationsAddressesResource:
+    """Operations on notifications addresses."""
+
+    def __init__(self, client: AsyncAPIClient) -> None:
+        self._client = client
+
+    async def add(
+        self,
+        params: AddNotificationAddressRequest,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> AddNotificationAddressResponse:
+        """Add an extra notification address.
+
+        Adds an address (up to five per team) to hear the owner notices besides the
+        owners. It gets a confirmation email and receives nothing until its holder opens
+        the link in it. Owners only.
+
+        ``POST /notifications/addresses``
+        """
+        response = await self._client.request(
+            "POST",
+            "/notifications/addresses",
+            body=params,
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("AddNotificationAddressResponse", response)
+
+    async def send_again(
+        self,
+        id: str,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> SendNotificationAddressAgainResponse:
+        """Send an address's confirmation again.
+
+        Mails the confirmation link of an unconfirmed address again: a couple of minutes
+        between sends and five sends per address. Owners only.
+
+        ``POST /notifications/addresses/{id}/send-again``
+        """
+        response = await self._client.request(
+            "POST",
+            f"/notifications/addresses/{encode_path(id)}/send-again",
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("SendNotificationAddressAgainResponse", response)
+
+    async def remove(
+        self,
+        id: str,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> RemoveNotificationAddressResponse:
+        """Remove an extra notification address.
+
+        Stops sending the owner notices to an extra address. Owners only. Add one with
+        `POST /notifications/addresses`: the address must confirm itself through a link
+        only its holder receives.
+
+        ``DELETE /notifications/addresses/{id}``
+        """
+        response = await self._client.request(
+            "DELETE",
+            f"/notifications/addresses/{encode_path(id)}",
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("RemoveNotificationAddressResponse", response)
+
+
+class AsyncNotificationsPreferencesResource:
+    """Operations on notifications preferences."""
+
+    def __init__(self, client: AsyncAPIClient) -> None:
+        self._client = client
+
+    async def set(
+        self,
+        params: SetNotificationPreferenceRequest,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> SetNotificationPreferenceResponse:
+        """Switch a notice on or off.
+
+        Sets one switch of the person behind the request (the key's maker, or the
+        signed-in person) for one channel. It applies to every team that person owns.
+
+        ``PUT /notifications/preferences``
+        """
+        response = await self._client.request(
+            "PUT",
+            "/notifications/preferences",
+            body=params,
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("SetNotificationPreferenceResponse", response)
+
 
 class AsyncSegmentsContactsResource:
     """Operations on segments contacts."""
@@ -3043,6 +4025,213 @@ class AsyncSuppressionsBatchResource:
             timeout=timeout,
         )
         return cast("BatchRemoveSuppressionsResponse", response)
+
+
+class AsyncTeamInvitationsResource:
+    """Operations on team invitations."""
+
+    def __init__(self, client: AsyncAPIClient) -> None:
+        self._client = client
+
+    async def list(
+        self,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> ListTeamInvitationsResponse:
+        """List pending invitations.
+
+        The invitations nobody has accepted yet. The accept link is shown once, when the
+        invitation is created, never here. Needs the owner or admin role.
+
+        ``GET /team/invitations``
+        """
+        response = await self._client.request(
+            "GET",
+            "/team/invitations",
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("ListTeamInvitationsResponse", response)
+
+    async def create(
+        self,
+        params: CreateTeamInvitationRequest,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> CreatedTeamInvitation:
+        """Invite someone to the team.
+
+        Records an invitation for the address, mails it from BillionSend (the same email
+        the dashboard sends) and answers with the link that accepts it, shown only here.
+        The link expires in 72 hours; a team may start a limited number of invitations a
+        day and a limited number of invitation emails an hour. Disposable addresses are
+        refused. Needs the owner or admin role.
+
+        ``POST /team/invitations``
+        """
+        response = await self._client.request(
+            "POST",
+            "/team/invitations",
+            body=params,
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("CreatedTeamInvitation", response)
+
+    async def revoke(
+        self,
+        id: str,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> RevokeTeamInvitationResponse:
+        """Revoke an invitation.
+
+        Deletes a pending invitation: its link stops working and the address can be
+        invited again. Needs the owner or admin role.
+
+        ``DELETE /team/invitations/{id}``
+        """
+        response = await self._client.request(
+            "DELETE",
+            f"/team/invitations/{encode_path(id)}",
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("RevokeTeamInvitationResponse", response)
+
+    async def send_again(
+        self,
+        id: str,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> SendTeamInvitationAgainResponse:
+        """Send an invitation again.
+
+        Mails the invitation again and renews its expiry to 72 hours. Throttled: a
+        couple of minutes between sends, five sends per invitation (past it, revoke and
+        invite again), and the team's hourly invitation email budget. Needs the owner or
+        admin role.
+
+        ``POST /team/invitations/{id}/send-again``
+        """
+        response = await self._client.request(
+            "POST",
+            f"/team/invitations/{encode_path(id)}/send-again",
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("SendTeamInvitationAgainResponse", response)
+
+
+class AsyncTeamMembersResource:
+    """Operations on team members."""
+
+    def __init__(self, client: AsyncAPIClient) -> None:
+        self._client = client
+
+    async def list(
+        self,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> ListTeamMembersResponse:
+        """List team members.
+
+        The people on the team with their roles, oldest member first.
+
+        ``GET /team/members``
+        """
+        response = await self._client.request(
+            "GET",
+            "/team/members",
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("ListTeamMembersResponse", response)
+
+    async def update(
+        self,
+        user_id: str,
+        params: UpdateTeamMemberRequest,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> UpdateTeamMemberResponse:
+        """Change a member's role.
+
+        Admins manage every role but owner; only owners touch the owner role. The team
+        always keeps an owner. Needs the owner or admin role.
+
+        ``PATCH /team/members/{user_id}``
+        """
+        response = await self._client.request(
+            "PATCH",
+            f"/team/members/{encode_path(user_id)}",
+            body=params,
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("UpdateTeamMemberResponse", response)
+
+    async def remove(
+        self,
+        user_id: str,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> RemoveTeamMemberResponse:
+        """Remove a member.
+
+        Takes the person off the team: their keys and grants here stop working, their
+        assigned threads are released and the invitations they sent that nobody accepted
+        are revoked. Only an owner removes an owner, and the team always keeps one.
+        Needs the owner or admin role.
+
+        ``DELETE /team/members/{user_id}``
+        """
+        response = await self._client.request(
+            "DELETE",
+            f"/team/members/{encode_path(user_id)}",
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("RemoveTeamMemberResponse", response)
+
+
+class AsyncTemplatesVersionsResource:
+    """Operations on templates versions."""
+
+    def __init__(self, client: AsyncAPIClient) -> None:
+        self._client = client
+
+    async def restore(
+        self,
+        id: str,
+        version: int,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> TemplateIdResponse:
+        """Restore a template's earlier version.
+
+        BillionSend extension. Puts the template's content back to what one of its saved
+        versions held (name, sender, subject, body, variables). It becomes the
+        template's draft content: publish it with `POST /templates/{id}/publish` for
+        sends to use it.
+
+        ``POST /templates/{id}/versions/{version}/restore``
+        """
+        response = await self._client.request(
+            "POST",
+            f"/templates/{encode_path(id)}/versions/{encode_path(version)}/restore",
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("TemplateIdResponse", response)
 
 
 class AsyncWebhooksEventsResource:
@@ -3162,6 +4351,7 @@ class AsyncAgentResource:
 
     def __init__(self, client: AsyncAPIClient) -> None:
         self._client = client
+        self.billing = AsyncAgentBillingResource(client)
 
     async def signup(
         self,
@@ -3669,6 +4859,41 @@ class AsyncAutomationsResource:
             timeout=timeout,
         )
         return cast("AutomationMetricsResponse", response)
+
+
+class AsyncBillingResource:
+    """Operations on billing."""
+
+    def __init__(self, client: AsyncAPIClient) -> None:
+        self._client = client
+        self.addons = AsyncBillingAddonsResource(client)
+        self.invoices = AsyncBillingInvoicesResource(client)
+        self.overage = AsyncBillingOverageResource(client)
+        self.plan = AsyncBillingPlanResource(client)
+        self.plans = AsyncBillingPlansResource(client)
+        self.portal = AsyncBillingPortalResource(client)
+        self.subscription = AsyncBillingSubscriptionResource(client)
+
+    async def get(
+        self,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> Billing:
+        """Get the plan and billing period.
+
+        The team's plan, how it bills, the period it renews at, a scheduled move or
+        cancellation, and whether overage is on.
+
+        ``GET /billing``
+        """
+        response = await self._client.request(
+            "GET",
+            "/billing",
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("Billing", response)
 
 
 class AsyncBrandResource:
@@ -4278,6 +5503,99 @@ class AsyncBroadcastsResource:
         )
         return cast("CancelBroadcastResponse", response)
 
+    async def pause(
+        self,
+        id: str,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> PauseBroadcastResponse:
+        """Pause a sending broadcast.
+
+        BillionSend extension. Stops a broadcast that is sending: rows not yet handed to
+        SES wait, and `POST /broadcasts/{id}/resume` goes on. A broadcast that is not
+        sending answers 400.
+
+        ``POST /broadcasts/{id}/pause``
+        """
+        response = await self._client.request(
+            "POST",
+            f"/broadcasts/{encode_path(id)}/pause",
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("PauseBroadcastResponse", response)
+
+    async def resume(
+        self,
+        id: str,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> ResumeBroadcastResponse:
+        """Resume a paused broadcast.
+
+        BillionSend extension. Goes on with a broadcast the team paused or the bounce
+        check stopped (which also lets go what a failed first-send review held). A pause
+        BillionSend set is lifted only by BillionSend.
+
+        ``POST /broadcasts/{id}/resume``
+        """
+        response = await self._client.request(
+            "POST",
+            f"/broadcasts/{encode_path(id)}/resume",
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("ResumeBroadcastResponse", response)
+
+    async def unschedule(
+        self,
+        id: str,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> UnscheduleBroadcastResponse:
+        """Withdraw a schedule.
+
+        BillionSend extension. Turns a scheduled broadcast back into a draft to edit it,
+        and deletes the job that was waiting for its time. Only while its time has not
+        come; a broadcast of a group changes only through its group.
+
+        ``POST /broadcasts/{id}/unschedule``
+        """
+        response = await self._client.request(
+            "POST",
+            f"/broadcasts/{encode_path(id)}/unschedule",
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("UnscheduleBroadcastResponse", response)
+
+    async def test(
+        self,
+        id: str,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> TestBroadcastResponse:
+        """Send a test of a broadcast.
+
+        BillionSend extension. Sends the broadcast's current content, rendered the way
+        the fan-out renders it (merge fields, preheader, the default unsubscribe
+        footer), to the person behind the key or token, with the subject marked as a
+        test. A real email through the plan's quota; a team may send ten tests an hour.
+
+        ``POST /broadcasts/{id}/test``
+        """
+        response = await self._client.request(
+            "POST",
+            f"/broadcasts/{encode_path(id)}/test",
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("TestBroadcastResponse", response)
+
 
 class AsyncContactPropertiesResource:
     """Operations on contact properties."""
@@ -4429,6 +5747,7 @@ class AsyncContactsResource:
         self.imports = AsyncContactsImportsResource(client)
         self.segments = AsyncContactsSegmentsResource(client)
         self.topics = AsyncContactsTopicsResource(client)
+        self.unreachable = AsyncContactsUnreachableResource(client)
 
     async def create(
         self,
@@ -4635,6 +5954,7 @@ class AsyncDomainsResource:
     def __init__(self, client: AsyncAPIClient) -> None:
         self._client = client
         self.claims = AsyncDomainsClaimsResource(client)
+        self.forge = AsyncDomainsForgeResource(client)
         self.unsubscribe_page = AsyncDomainsUnsubscribePageResource(client)
 
     async def create(
@@ -4772,20 +6092,52 @@ class AsyncDomainsResource:
         )
         return cast("RemoveDomainResponse", response)
 
+    async def connect(
+        self,
+        id: str,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> DomainConnectResponse:
+        """Set up the domain's DNS in one step.
+
+        BillionSend extension: finds the DNS provider the domain's zone is on (Domain
+        Connect) and, when it applies BillionSend's records, returns the link to its
+        confirmation page; the provider writes the DKIM, MAIL FROM and, when the domain
+        receives, MX records once the person confirms there. When it can't (the provider
+        offers no Domain Connect, hasn't taken BillionSend's template, or can't be
+        reached), supported is false and the records of GET /domains/{id} are added by
+        hand as before. Nothing is written by this call, and DMARC is never part of it.
+
+        ``GET /domains/{id}/connect``
+        """
+        response = await self._client.request(
+            "GET",
+            f"/domains/{encode_path(id)}/connect",
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("DomainConnectResponse", response)
+
     async def verify(
         self,
         id: str,
+        params: VerifyDomainRequest | None = None,
         *,
         extra_headers: Mapping[str, str] | None = None,
         timeout: float | httpx.Timeout | None = None,
     ) -> GetDomainResponse:
         """Verify a domain.
 
+        The body is optional. `{ "scope": ["forge"] }` asks to check only the Forge
+        records; no domain has Forge enabled, so it answers 409 forge_not_enabled.
+
         ``POST /domains/{id}/verify``
         """
         response = await self._client.request(
             "POST",
             f"/domains/{encode_path(id)}/verify",
+            body=params,
             extra_headers=extra_headers,
             timeout=timeout,
         )
@@ -5081,6 +6433,7 @@ class AsyncEventsResource:
 
     def __init__(self, client: AsyncAPIClient) -> None:
         self._client = client
+        self.inbox = AsyncEventsInboxResource(client)
 
     async def create(
         self,
@@ -5266,6 +6619,60 @@ class AsyncEventsResource:
         return cast("RemoveEventResponse", response)
 
 
+class AsyncExportsResource:
+    """Operations on exports."""
+
+    def __init__(self, client: AsyncAPIClient) -> None:
+        self._client = client
+
+    async def create(
+        self,
+        params: CreateExportRequest,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> Export:
+        """Create an export.
+
+        Asks for one of the dashboard's CSV exports (contacts, opt-outs, suppressions,
+        emails, logs, domains, API keys, automations, broadcast recipients, the audit
+        log). The answer carries the link that downloads it for an hour; the file is
+        read from the live data when the link is opened. Which resources a key may
+        export follows the dashboard's roles. A team may have 20 exports open at once.
+
+        ``POST /exports``
+        """
+        response = await self._client.request(
+            "POST",
+            "/exports",
+            body=params,
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("Export", response)
+
+    async def get(
+        self,
+        id: str,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> Export:
+        """Get an export.
+
+        The export's state and, while it is ready, the link that downloads it.
+
+        ``GET /exports/{id}``
+        """
+        response = await self._client.request(
+            "GET",
+            f"/exports/{encode_path(id)}",
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("Export", response)
+
+
 class AsyncInboxesResource:
     """Operations on inboxes."""
 
@@ -5275,10 +6682,14 @@ class AsyncInboxesResource:
         self.codes = AsyncInboxesCodesResource(client)
         self.drafts = AsyncInboxesDraftsResource(client)
         self.events = AsyncInboxesEventsResource(client)
+        self.filters = AsyncInboxesFiltersResource(client)
+        self.forward_addresses = AsyncInboxesForwardAddressesResource(client)
         self.labels = AsyncInboxesLabelsResource(client)
+        self.messages = AsyncInboxesMessagesResource(client)
         self.quarantine = AsyncInboxesQuarantineResource(client)
         self.safety = AsyncInboxesSafetyResource(client)
         self.threads = AsyncInboxesThreadsResource(client)
+        self.webhook = AsyncInboxesWebhookResource(client)
 
     async def create(
         self,
@@ -5397,9 +6808,11 @@ class AsyncInboxesResource:
     ) -> Inbox:
         """Update an inbox.
 
-        Its name or from_name; BillionSend extension: expires_in, a new lifetime counted
-        from now. On a shared-domain inbox a new from_name is reviewed first (503 while
-        that review is unavailable). Returns the full inbox.
+        Its name or from_name; BillionSend extensions: expires_in, a new lifetime
+        counted from now, signature, added to everything the inbox sends, and
+        deactivate_at, which stops the inbox taking and sending mail without deleting
+        it. On a shared-domain inbox a new from_name is reviewed first (503 while that
+        review is unavailable). Returns the full inbox.
 
         ``PATCH /inboxes/{inbox_id}``
         """
@@ -5555,6 +6968,37 @@ class AsyncLogsResource:
             timeout=timeout,
         )
         return cast("GetLogResponse", response)
+
+
+class AsyncNotificationsResource:
+    """Operations on notifications."""
+
+    def __init__(self, client: AsyncAPIClient) -> None:
+        self._client = client
+        self.addresses = AsyncNotificationsAddressesResource(client)
+        self.preferences = AsyncNotificationsPreferencesResource(client)
+
+    async def get(
+        self,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> NotificationSettings:
+        """Get notification settings.
+
+        Who hears the team's owner notices (billing, limits, deliverability): the
+        switches of the person behind the request, the owners, and the extra addresses
+        an owner added.
+
+        ``GET /notifications``
+        """
+        response = await self._client.request(
+            "GET",
+            "/notifications",
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("NotificationSettings", response)
 
 
 class AsyncOauthGrantsResource:
@@ -5917,11 +7361,65 @@ class AsyncSuppressionsResource:
         return cast("RemoveSuppressionResponse", response)
 
 
+class AsyncTeamResource:
+    """Operations on team."""
+
+    def __init__(self, client: AsyncAPIClient) -> None:
+        self._client = client
+        self.invitations = AsyncTeamInvitationsResource(client)
+        self.members = AsyncTeamMembersResource(client)
+
+    async def get(
+        self,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> Team:
+        """Get the team's settings.
+
+        The team's name, time zone and content retention window.
+
+        ``GET /team``
+        """
+        response = await self._client.request(
+            "GET",
+            "/team",
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("Team", response)
+
+    async def update(
+        self,
+        params: UpdateTeamRequest,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> Team:
+        """Change the team's settings.
+
+        Renames the team and sets its time zone and content retention window; send any
+        subset. `time_zone` is an IANA name or null; `data_retention_days` is one of
+        `retention_options` or null. Needs the owner or admin role.
+
+        ``PATCH /team``
+        """
+        response = await self._client.request(
+            "PATCH",
+            "/team",
+            body=params,
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("Team", response)
+
+
 class AsyncTemplatesResource:
     """Operations on templates."""
 
     def __init__(self, client: AsyncAPIClient) -> None:
         self._client = client
+        self.versions = AsyncTemplatesVersionsResource(client)
 
     async def create(
         self,
@@ -6640,6 +8138,29 @@ class AsyncWebhooksResource:
         )
         return cast("RemoveWebhookResponse", response)
 
+    async def test(
+        self,
+        id: str,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> TestWebhookResponse:
+        """Send a test event to a webhook.
+
+        BillionSend extension. Posts a signed `email.sent` test event (`test: true`) to
+        the endpoint now and answers with its outcome; the delivery is recorded like any
+        other. Only ports 443 and 8443; ten test events a minute per team.
+
+        ``POST /webhooks/{id}/test``
+        """
+        response = await self._client.request(
+            "POST",
+            f"/webhooks/{encode_path(id)}/test",
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("TestWebhookResponse", response)
+
     async def rotate_signing_secret(
         self,
         id: str,
@@ -6670,11 +8191,20 @@ class AsyncWebhooksResource:
 
 __all__ = [
     "AsyncAgentResource",
+    "AsyncAgentBillingResource",
     "AsyncApiKeysResource",
     "AsyncAudiencesResource",
     "AsyncAudiencesContactsResource",
     "AsyncAutomationsResource",
     "AsyncAutomationsRunsResource",
+    "AsyncBillingResource",
+    "AsyncBillingAddonsResource",
+    "AsyncBillingInvoicesResource",
+    "AsyncBillingOverageResource",
+    "AsyncBillingPlanResource",
+    "AsyncBillingPlansResource",
+    "AsyncBillingPortalResource",
+    "AsyncBillingSubscriptionResource",
     "AsyncBrandResource",
     "AsyncBrandLogoResource",
     "AsyncBroadcastGroupsResource",
@@ -6685,9 +8215,11 @@ __all__ = [
     "AsyncContactsImportsResource",
     "AsyncContactsSegmentsResource",
     "AsyncContactsTopicsResource",
+    "AsyncContactsUnreachableResource",
     "AsyncDeliverabilityResource",
     "AsyncDomainsResource",
     "AsyncDomainsClaimsResource",
+    "AsyncDomainsForgeResource",
     "AsyncDomainsUnsubscribePageResource",
     "AsyncDomainsUnsubscribePageLogoResource",
     "AsyncEmailsResource",
@@ -6696,24 +8228,37 @@ __all__ = [
     "AsyncEmailsReceivingResource",
     "AsyncEmailsReceivingAttachmentsResource",
     "AsyncEventsResource",
+    "AsyncEventsInboxResource",
+    "AsyncExportsResource",
     "AsyncInboxesResource",
     "AsyncInboxesAgentResource",
     "AsyncInboxesCodesResource",
     "AsyncInboxesDraftsResource",
     "AsyncInboxesEventsResource",
+    "AsyncInboxesFiltersResource",
+    "AsyncInboxesForwardAddressesResource",
     "AsyncInboxesLabelsResource",
+    "AsyncInboxesMessagesResource",
     "AsyncInboxesQuarantineResource",
     "AsyncInboxesSafetyResource",
     "AsyncInboxesThreadsResource",
     "AsyncInboxesThreadsEmailsResource",
     "AsyncInboxesThreadsLabelsResource",
+    "AsyncInboxesWebhookResource",
     "AsyncLogsResource",
+    "AsyncNotificationsResource",
+    "AsyncNotificationsAddressesResource",
+    "AsyncNotificationsPreferencesResource",
     "AsyncOauthGrantsResource",
     "AsyncSegmentsResource",
     "AsyncSegmentsContactsResource",
     "AsyncSuppressionsResource",
     "AsyncSuppressionsBatchResource",
+    "AsyncTeamResource",
+    "AsyncTeamInvitationsResource",
+    "AsyncTeamMembersResource",
     "AsyncTemplatesResource",
+    "AsyncTemplatesVersionsResource",
     "AsyncTopicsResource",
     "AsyncUnsubscribesResource",
     "AsyncUsageResource",

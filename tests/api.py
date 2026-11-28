@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import inspect
+import keyword
 import re
 from collections.abc import AsyncIterator, Iterator
 from typing import Any
@@ -16,7 +17,9 @@ from billionsend import AsyncBillionSend, AsyncEventStream, BillionSend, EventSt
 
 
 def snake(text: str) -> str:
-    return re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", text).lower()
+    """The Python name of an operationId part: snake case, a trailing ``_`` on a keyword."""
+    name = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", text).lower()
+    return name + "_" if keyword.iskeyword(name) else name
 
 
 class Api:

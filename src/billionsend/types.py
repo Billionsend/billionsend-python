@@ -13,14 +13,27 @@ from typing import IO, Any, Literal, NotRequired, TypeAlias, TypedDict
 __all__ = [
     "AddContactSegmentResponse",
     "AddInboxThreadLabelsRequest",
+    "AddNotificationAddressRequest",
+    "AddNotificationAddressResponse",
     "AgentAccountStatus",
     "AgentAccountStatusClaim",
     "AgentAccountStatusLimits",
+    "AgentBilling",
+    "AgentBillingPaymentDue",
+    "AgentBillingPaymentsItem",
+    "AgentBillingPlan",
+    "AgentBillingPlansItem",
     "AgentClaimEmail",
+    "AgentPaymentProcessing",
+    "AgentPlanCancel",
+    "AgentPlanCancelRequest",
+    "AgentPlanRequest",
     "AgentSignupRequest",
     "AgentSignupResponse",
     "AgentSignupResponseClaim",
     "AgentSignupResponseLimits",
+    "AssignThreadRequest",
+    "AssignThreadResponse",
     "AutomationConnection",
     "AutomationIdResponse",
     "AutomationIssue",
@@ -53,6 +66,8 @@ __all__ = [
     "BatchRemoveSuppressionsRequest",
     "BatchRemoveSuppressionsResponse",
     "BatchRemoveSuppressionsResponseNotRemovedItem",
+    "Billing",
+    "BillingPending",
     "Brand",
     "BroadcastGroupIdResponse",
     "BroadcastIdResponse",
@@ -60,9 +75,11 @@ __all__ = [
     "CancelBroadcastGroupResponse",
     "CancelBroadcastResponse",
     "CancelEmailResponse",
+    "CancelSubscriptionResponse",
     "ClaimDomainRequest",
     "ClientEngagementResponse",
     "ClientEngagementResponseDataItem",
+    "ContactCleanupResponse",
     "ContactIdResponse",
     "ContactImport",
     "ContactImportCounts",
@@ -92,30 +109,38 @@ __all__ = [
     "CreateDomainResponseUnsubscribePage",
     "CreateEventRequest",
     "CreateEventResponse",
+    "CreateExportRequest",
     "CreateInboxDraftRequest",
     "CreateInboxDraftRequestAttachmentsItem",
+    "CreateInboxForwardAddressRequest",
     "CreateInboxLabelRequest",
     "CreateInboxRequest",
     "CreateSegmentRequest",
     "CreateSuppressionRequest",
+    "CreateTeamInvitationRequest",
     "CreateTemplateRequest",
     "CreateTopicRequest",
     "CreateUnsubscribeRequest",
     "CreateWebhookRequest",
     "CreateWebhookResponse",
+    "CreatedTeamInvitation",
     "DeleteInboxDraftResponse",
     "DeleteReceivedEmailResponse",
     "DeliverabilityResponse",
     "DomainClaim",
     "DomainClaimRecord",
+    "DomainConnectResponse",
+    "DomainConnectResponseProvider",
     "DomainDeliverability",
     "DuplicateBroadcastResponse",
     "EmailInsightsResponse",
     "EmailInsightsResponseChecksItem",
     "EmailsMetricsResponse",
+    "EnableForgeRequest",
     "EstimateVerificationRequest",
     "EstimateVerificationResponse",
     "Event",
+    "Export",
     "FileUpload",
     "GetAutomationResponse",
     "GetAutomationResponseConnectionsItem",
@@ -160,6 +185,8 @@ __all__ = [
     "InboxAgent",
     "InboxDraft",
     "InboxDraftAttachmentsItem",
+    "InboxFiltersResponse",
+    "InboxForwardAddress",
     "InboxForwardRequest",
     "InboxForwardRequestAttachmentsItem",
     "InboxLabel",
@@ -181,6 +208,7 @@ __all__ = [
     "InboxThreadLabels",
     "InboxThreadLabelsDataItem",
     "InboxThreadLabelsItem",
+    "InboxWebhookResponse",
     "JsonText",
     "LinkClicksResponse",
     "LinkClicksResponseDataItem",
@@ -222,6 +250,7 @@ __all__ = [
     "ListInboxDraftsResponse",
     "ListInboxDraftsResponseDataItem",
     "ListInboxDraftsResponseDataItemAttachmentsItem",
+    "ListInboxForwardAddressesResponse",
     "ListInboxLabelsResponse",
     "ListInboxLabelsResponseDataItem",
     "ListInboxThreadEmailsResponse",
@@ -230,9 +259,13 @@ __all__ = [
     "ListInboxThreadsResponseDataItemLabelsItem",
     "ListInboxesResponse",
     "ListInboxesResponseDataItem",
+    "ListInvoicesResponse",
+    "ListInvoicesResponseDataItem",
     "ListLogsResponse",
     "ListLogsResponseDataItem",
     "ListOAuthGrantsResponse",
+    "ListPlansResponse",
+    "ListPlansResponseDataItem",
     "ListQuarantinedEmailsResponse",
     "ListQuarantinedEmailsResponseDataItem",
     "ListReceivedAttachmentsResponse",
@@ -250,6 +283,8 @@ __all__ = [
     "ListSentAttachmentsResponseDataItem",
     "ListSuppressionsResponse",
     "ListSuppressionsResponseDataItem",
+    "ListTeamInvitationsResponse",
+    "ListTeamMembersResponse",
     "ListTemplatesResponse",
     "ListTemplatesResponseDataItem",
     "ListTopicsResponse",
@@ -265,13 +300,24 @@ __all__ = [
     "ListWebhooksResponse",
     "ListWebhooksResponseDataItem",
     "LogoResponse",
+    "MessagesImportResponse",
+    "MessagesImportResponse2",
+    "NotificationSettings",
+    "NotificationSettingsExtraAddressesItem",
+    "NotificationSettingsOwnersItem",
     "OAuthGrant",
     "OAuthGrantClient",
+    "OverageResponse",
+    "PauseBroadcastResponse",
+    "PlanChangeRequest",
+    "PlanChangeResponse",
+    "PortalSessionResponse",
     "ReceivedEmailForwardRequest",
     "ReceivedEmailForwardRequestAttachmentsItem",
     "ReceivedEmailReplyRequest",
     "ReceivedEmailReplyRequestAttachmentsItem",
     "ReceivedEmailSendResponse",
+    "ReceivingFilters",
     "ReleaseQuarantinedRequest",
     "RemoveApiKeyResponse",
     "RemoveAutomationResponse",
@@ -283,17 +329,28 @@ __all__ = [
     "RemoveDomainResponse",
     "RemoveEmailResponse",
     "RemoveEventResponse",
+    "RemoveInboxForwardAddressResponse",
     "RemoveInboxLabelResponse",
     "RemoveInboxResponse",
     "RemoveInboxThreadResponse",
     "RemoveLogoResponse",
+    "RemoveNotificationAddressResponse",
     "RemoveSegmentResponse",
     "RemoveSuppressionResponse",
+    "RemoveTeamMemberResponse",
     "RemoveTemplateResponse",
     "RemoveTopicResponse",
     "RemoveWebhookResponse",
+    "ReplayDeadEventsResponse",
+    "ReplayEventResponse",
     "ReplayWebhookEventResponse",
+    "ResumeBroadcastResponse",
+    "ResumeSubscriptionResponse",
+    "RetryAutomationRunResponse",
+    "RetryFailedAutomationRunsRequest",
+    "RetryFailedAutomationRunsResponse",
     "RevokeOAuthGrantResponse",
+    "RevokeTeamInvitationResponse",
     "RotateWebhookSecretRequest",
     "RotateWebhookSecretResponse",
     "SearchInboxThreadsResponse",
@@ -314,8 +371,16 @@ __all__ = [
     "SendEventRequest",
     "SendEventResponse",
     "SendInboxDraftRequest",
+    "SendNotificationAddressAgainResponse",
+    "SendTeamInvitationAgainResponse",
     "SendTemplate",
+    "SetAddonPacksRequest",
+    "SetAddonPacksResponse",
     "SetInboxThreadLabelsRequest",
+    "SetInboxWebhookRequest",
+    "SetNotificationPreferenceRequest",
+    "SetNotificationPreferenceResponse",
+    "SetOverageRequest",
     "ShareEmailRequest",
     "ShareEmailResponse",
     "SimulateAutomationRequest",
@@ -333,11 +398,17 @@ __all__ = [
     "StopAutomationRequest",
     "StopAutomationResponse",
     "SuppressionIdResponse",
+    "Team",
+    "TeamInvitation",
+    "TeamMember",
     "TemplateIdResponse",
     "TemplateVariable",
     "TemplateVariableInput",
+    "TestBroadcastResponse",
+    "TestWebhookResponse",
     "TopicIdResponse",
     "TopicResponse",
+    "UnscheduleBroadcastResponse",
     "UnshareEmailResponse",
     "UnsubscribeResponse",
     "UpdateApiKeyRequest",
@@ -368,6 +439,9 @@ __all__ = [
     "UpdateInboxRequest",
     "UpdateInboxThreadRequest",
     "UpdateSegmentRequest",
+    "UpdateTeamMemberRequest",
+    "UpdateTeamMemberResponse",
+    "UpdateTeamRequest",
     "UpdateTemplateRequest",
     "UpdateTopicRequest",
     "UpdateWebhookRequest",
@@ -380,9 +454,12 @@ __all__ = [
     "UsageResponseDomains",
     "UsageResponseEmails",
     "UsageResponseEmailsDaily",
+    "UsageResponseEmailsDailyByKind",
     "UsageResponseEmailsMonthly",
+    "UsageResponseEmailsMonthlyByKind",
     "UsageResponseInboxes",
     "UsageResponseRateLimit",
+    "UsageResponseReceiving",
     "UsageResponseSegments",
     "UsageResponseVerification",
     "UsageResponseWebhookEndpoints",
@@ -395,6 +472,7 @@ __all__ = [
     "VerificationTargetBroadcast",
     "VerificationTargetContacts",
     "VerificationTargetSegment",
+    "VerifyDomainRequest",
     "WebhookIdResponse",
 ]
 
@@ -503,6 +581,12 @@ class ListContactImportsResponse(TypedDict):
     object: Literal["list"]
     has_more: bool
     data: list[ContactImport]
+
+
+class ContactCleanupResponse(TypedDict):
+    object: Literal["contact_cleanup"]
+    total: int
+    pending: bool
 
 
 class CreateContactRequestSegmentsItem(TypedDict):
@@ -1086,6 +1170,30 @@ class CancelBroadcastResponse(TypedDict):
     canceled_remaining: int
 
 
+class PauseBroadcastResponse(TypedDict):
+    object: Literal["broadcast"]
+    id: str
+    status: Literal["paused"]
+
+
+class ResumeBroadcastResponse(TypedDict):
+    object: Literal["broadcast"]
+    id: str
+    status: Literal["sending"]
+
+
+class UnscheduleBroadcastResponse(TypedDict):
+    object: Literal["broadcast"]
+    id: str
+    status: Literal["draft"]
+
+
+class TestBroadcastResponse(TypedDict):
+    object: Literal["broadcast_test"]
+    id: str
+    to: str
+
+
 class CreateBroadcastGroupRequest(TypedDict):
     name: str
     domain_ids: list[str]
@@ -1356,6 +1464,8 @@ class CreateDomainResponseRecordsItem(TypedDict):
     ttl: str
     status: str
     value: str
+    routing_policy: Literal["simple"]
+    proxy_status: Literal["disable"]
     priority: NotRequired[float]
     live: NotRequired[Literal["found", "missing", "mismatch", "unknown"]]
     detail: NotRequired[str]
@@ -1475,6 +1585,8 @@ class GetDomainResponseRecordsItem(TypedDict):
     ttl: str
     status: str
     value: str
+    routing_policy: Literal["simple"]
+    proxy_status: Literal["disable"]
     priority: NotRequired[float]
     live: NotRequired[Literal["found", "missing", "mismatch", "unknown"]]
     detail: NotRequired[str]
@@ -1578,6 +1690,41 @@ class RemoveDomainResponse(TypedDict):
     object: Literal["domain"]
     id: str
     deleted: Literal[True]
+
+
+class DomainConnectResponseProvider(TypedDict):
+    """The DNS provider the domain's zone is on, when it could be found"""
+
+    id: str
+    name: str
+    display_name: str
+
+
+class DomainConnectResponse(TypedDict):
+    object: Literal["domain_connect"]
+    supported: bool
+    url: str | None
+    provider: DomainConnectResponseProvider | None
+    reason: (
+        Literal[
+            "no_provider",
+            "provider_without_sync_flow",
+            "template_unsupported",
+            "provider_unreachable",
+            "multiple_regions",
+            "not_configured",
+        ]
+        | None
+    )
+    groups: list[Literal["verification", "sending", "receiving"]]
+
+
+class VerifyDomainRequest(TypedDict):
+    scope: NotRequired[list[Literal["forge"]]]
+
+
+class EnableForgeRequest(TypedDict):
+    custom_return_path: NotRequired[str]
 
 
 class UploadLogoForm(TypedDict):
@@ -1690,6 +1837,12 @@ class CreateWebhookRequest(TypedDict):
             "quota.warning",
             "quota.reached",
             "quota.paused",
+            "plan_limit.warning",
+            "plan_limit.reached",
+            "receiving.warning",
+            "receiving.reached",
+            "receiving.overage_started",
+            "billing.payment_due",
             "contact.created",
             "contact.updated",
             "contact.deleted",
@@ -1782,6 +1935,12 @@ class UpdateWebhookRequest(TypedDict):
                 "quota.warning",
                 "quota.reached",
                 "quota.paused",
+                "plan_limit.warning",
+                "plan_limit.reached",
+                "receiving.warning",
+                "receiving.reached",
+                "receiving.overage_started",
+                "billing.payment_due",
                 "contact.created",
                 "contact.updated",
                 "contact.deleted",
@@ -1829,6 +1988,13 @@ class RemoveWebhookResponse(TypedDict):
     object: Literal["webhook"]
     id: str
     deleted: Literal[True]
+
+
+class TestWebhookResponse(TypedDict):
+    object: Literal["webhook_test"]
+    delivery_id: str
+    ok: bool
+    response_code: int | None
 
 
 class RotateWebhookSecretRequest(TypedDict):
@@ -2019,8 +2185,8 @@ class ListTemplatesResponseDataItem(TypedDict):
     id: str
     name: str
     alias: str | None
-    status: Literal["published"]
-    published_at: str
+    status: Literal["draft", "published"]
+    published_at: str | None
     created_at: str
     updated_at: str
 
@@ -2045,8 +2211,8 @@ GetTemplateResponse = TypedDict(
         "id": str,
         "name": str,
         "alias": str | None,
-        "status": Literal["published"],
-        "published_at": str,
+        "status": Literal["draft", "published"],
+        "published_at": str | None,
         "created_at": str,
         "updated_at": str,
         "object": Literal["template"],
@@ -2057,7 +2223,7 @@ GetTemplateResponse = TypedDict(
         "html": str,
         "text": str | None,
         "variables": list[TemplateVariable],
-        "has_unpublished_versions": Literal[False],
+        "has_unpublished_versions": bool,
     },
 )
 
@@ -2081,6 +2247,16 @@ class RemoveTemplateResponse(TypedDict):
     object: Literal["template"]
     id: str
     deleted: Literal[True]
+
+
+class ReplayEventResponse(TypedDict):
+    object: Literal["event_replay"]
+    replayed: int
+
+
+class ReplayDeadEventsResponse(TypedDict):
+    object: Literal["event_replay"]
+    replayed: int
 
 
 class CreateEventRequest(TypedDict):
@@ -2304,6 +2480,7 @@ class StopAutomationResponse(TypedDict):
 class ListAutomationRunsResponseDataItem(TypedDict):
     id: str
     status: Literal["running", "completed", "failed", "cancelled"]
+    status_reason: str
     started_at: str | None
     completed_at: str | None
     created_at: str
@@ -2339,6 +2516,7 @@ class GetAutomationRunResponse(TypedDict):
     object: Literal["automation_run"]
     id: str
     status: Literal["running", "completed", "failed", "cancelled"]
+    status_reason: str
     started_at: str | None
     completed_at: str | None
     created_at: str
@@ -2466,6 +2644,21 @@ class CancelAutomationRunResponse(TypedDict):
     object: Literal["automation_run"]
     id: str
     status: Literal["cancelled"]
+
+
+class RetryAutomationRunResponse(TypedDict):
+    object: Literal["automation_run"]
+    id: str
+    retried: Literal[True]
+
+
+class RetryFailedAutomationRunsRequest(TypedDict):
+    days: NotRequired[int]
+
+
+class RetryFailedAutomationRunsResponse(TypedDict):
+    object: Literal["automation_runs"]
+    retried: int
 
 
 class AutomationMetricsResponseRuns(TypedDict):
@@ -2630,6 +2823,16 @@ class UpdateBrandRequest(TypedDict):
     show_topics: NotRequired[bool]
 
 
+class UsageResponseEmailsDailyByKind(TypedDict):
+    """BillionSend extension: `used` split by where the mail came from; the three add up to
+    `used`
+    """
+
+    transactional: int
+    broadcast: int
+    automation: int
+
+
 class UsageResponseEmailsDaily(TypedDict):
     """The UTC day"""
 
@@ -2637,7 +2840,18 @@ class UsageResponseEmailsDaily(TypedDict):
     limit: int | None
     sent: int
     received: int
+    by_kind: UsageResponseEmailsDailyByKind
     resets_at: str
+
+
+class UsageResponseEmailsMonthlyByKind(TypedDict):
+    """BillionSend extension: `used` split by where the mail came from; the three add up to
+    `used`
+    """
+
+    transactional: int
+    broadcast: int
+    automation: int
 
 
 class UsageResponseEmailsMonthly(TypedDict):
@@ -2649,6 +2863,7 @@ class UsageResponseEmailsMonthly(TypedDict):
     limit: int | None
     sent: int
     received: int
+    by_kind: UsageResponseEmailsMonthlyByKind
     resets_at: str
     starts_at: str
     overage_enabled: bool
@@ -2717,6 +2932,21 @@ class UsageResponseWebhookEndpoints(TypedDict):
     limit: int | None
 
 
+class UsageResponseReceiving(TypedDict):
+    """BillionSend extension: received mail against its own allowance; null where this
+    deployment takes no mail
+    """
+
+    per: Literal["day", "month"]
+    used: int
+    limit: int | None
+    overage_enabled: bool
+    overage_used: int
+    hard_cap: int | None
+    storage_bytes: int
+    storage_limit_bytes: int | None
+
+
 class UsageResponseVerification(TypedDict):
     """BillionSend extension: deep verification of contacts this quota month"""
 
@@ -2740,7 +2970,316 @@ class UsageResponse(TypedDict):
     plan: Literal["free", "starter", "pro", "scale"] | None
     inboxes: UsageResponseInboxes
     webhook_endpoints: UsageResponseWebhookEndpoints
+    receiving: UsageResponseReceiving | None
     verification: UsageResponseVerification
+
+
+class BillingPending(TypedDict):
+    """A scheduled move to a lower plan or to monthly billing"""
+
+    rung: str
+    interval: Literal["month", "year"] | None
+
+
+class Billing(TypedDict):
+    object: Literal["billing"]
+    plan: Literal["free", "starter", "pro", "scale"] | None
+    rung: str | None
+    included_emails: int | None
+    quota_period: Literal["day", "month"] | None
+    interval: Literal["month", "year"] | None
+    pending: BillingPending | None
+    status: str
+    current_period_end: str | None
+    cancel_at: str | None
+    overage_enabled: bool
+    has_subscription: bool
+    upgrades_held: bool
+
+
+class ListPlansResponseDataItem(TypedDict):
+    rung: str
+    plan: Literal["free", "starter", "pro", "scale"]
+    included_emails: int
+    quota_period: Literal["day", "month"]
+    monthly_price_cents: int
+    yearly_price_cents: int | None
+    overage_cents_per_1k: int | None
+
+
+class ListPlansResponse(TypedDict):
+    object: Literal["list"]
+    data: list[ListPlansResponseDataItem]
+    has_more: Literal[False]
+
+
+class PlanChangeRequest(TypedDict):
+    rung: Literal[
+        "free",
+        "starter",
+        "pro_60k",
+        "pro_120k",
+        "scale_240k",
+        "scale_600k",
+        "scale_1_2m",
+        "scale_1_8m",
+        "scale_3m",
+    ]
+    interval: NotRequired[Literal["month", "year"]]
+
+
+class PlanChangeResponse(TypedDict):
+    object: Literal["plan_change"]
+    status: Literal["checkout_required", "applied", "scheduled", "unscheduled", "payment_required"]
+    url: str | None
+    at: str | None
+
+
+class SetOverageRequest(TypedDict):
+    enabled: bool
+
+
+class OverageResponse(TypedDict):
+    object: Literal["overage"]
+    enabled: bool
+
+
+class SetAddonPacksRequest(TypedDict):
+    kind: Literal["domains", "inboxes", "dedicated_ips"]
+    quantity: int
+
+
+class SetAddonPacksResponse(TypedDict):
+    object: Literal["addon_change"]
+    status: Literal["applied", "payment_required"]
+    url: str | None
+
+
+class CancelSubscriptionResponse(TypedDict):
+    object: Literal["subscription"]
+    cancel_at: str | None
+
+
+class ResumeSubscriptionResponse(TypedDict):
+    object: Literal["subscription"]
+    cancel_at: str | None
+
+
+class PortalSessionResponse(TypedDict):
+    object: Literal["portal_session"]
+    url: str
+
+
+class ListInvoicesResponseDataItem(TypedDict):
+    id: str
+    number: str | None
+    status: str | None
+    currency: str
+    amount_due: int
+    amount_paid: int
+    created_at: str
+    period_start: str
+    period_end: str
+    hosted_invoice_url: str | None
+    invoice_pdf: str | None
+
+
+class ListInvoicesResponse(TypedDict):
+    object: Literal["list"]
+    data: list[ListInvoicesResponseDataItem]
+    has_more: bool
+
+
+class Team(TypedDict):
+    object: Literal["team"]
+    name: str
+    time_zone: str | None
+    data_retention_days: int | None
+    retention_days: int
+    retention_options: list[int]
+
+
+class UpdateTeamRequest(TypedDict):
+    name: NotRequired[str]
+    time_zone: NotRequired[str | None]
+    data_retention_days: NotRequired[int | None]
+
+
+class TeamMember(TypedDict):
+    object: Literal["member"]
+    user_id: str
+    name: str
+    email: str
+    role: Literal["owner", "admin", "developer", "marketing"]
+    two_factor_enabled: bool | None
+    last_active_at: str | None
+
+
+class ListTeamMembersResponse(TypedDict):
+    object: Literal["list"]
+    data: list[TeamMember]
+    has_more: Literal[False]
+
+
+class UpdateTeamMemberRequest(TypedDict):
+    role: Literal["owner", "admin", "developer", "marketing"]
+
+
+class UpdateTeamMemberResponse(TypedDict):
+    object: Literal["member"]
+    user_id: str
+    role: Literal["owner", "admin", "developer", "marketing"]
+
+
+class RemoveTeamMemberResponse(TypedDict):
+    object: Literal["member"]
+    user_id: str
+    deleted: Literal[True]
+
+
+class TeamInvitation(TypedDict):
+    object: Literal["invitation"]
+    id: str
+    email: str
+    role: Literal["owner", "admin", "developer", "marketing"]
+    expires_at: str
+    created_at: str
+
+
+class ListTeamInvitationsResponse(TypedDict):
+    object: Literal["list"]
+    data: list[TeamInvitation]
+    has_more: Literal[False]
+
+
+class CreateTeamInvitationRequest(TypedDict):
+    email: str
+    role: Literal["admin", "developer", "marketing"]
+
+
+class CreatedTeamInvitation(TypedDict):
+    object: Literal["invitation"]
+    id: str
+    email: str
+    role: Literal["owner", "admin", "developer", "marketing"]
+    expires_at: str
+    created_at: str
+    accept_url: str
+    emailed: bool
+
+
+class RevokeTeamInvitationResponse(TypedDict):
+    object: Literal["invitation"]
+    id: str
+    deleted: Literal[True]
+
+
+class SendTeamInvitationAgainResponse(TypedDict):
+    object: Literal["invitation"]
+    id: str
+    expires_at: str
+    emailed: Literal[True]
+
+
+class NotificationSettingsOwnersItem(TypedDict):
+    name: str
+    email: str
+
+
+class NotificationSettingsExtraAddressesItem(TypedDict):
+    id: str
+    email: str
+    confirmed_at: str | None
+
+
+class NotificationSettings(TypedDict):
+    object: Literal["notification_settings"]
+    preferences: dict[str, dict[str, bool]]
+    owners: list[NotificationSettingsOwnersItem]
+    extra_addresses: list[NotificationSettingsExtraAddressesItem]
+
+
+class SetNotificationPreferenceRequest(TypedDict):
+    channel: Literal["email", "slack"]
+    key: Literal[
+        "domain.verified",
+        "domain.lost",
+        "member.joined",
+        "broadcast.sent",
+        "broadcast.held_quota",
+        "broadcast.held",
+        "broadcast.first_send_held",
+        "quota",
+        "deliverability",
+        "webhook.failing",
+        "webhook.auto_disabled",
+        "webhook.backlog",
+        "inbox.attention",
+        "billing.payment_failed",
+        "billing.plan_activated",
+        "billing.plan_changed",
+        "billing.cancel_scheduled",
+        "billing.cancel_reminder",
+        "billing.downgraded",
+    ]
+    enabled: bool
+
+
+class SetNotificationPreferenceResponse(TypedDict):
+    object: Literal["notification_preference"]
+    channel: Literal["email", "slack"]
+    key: str
+    enabled: bool
+
+
+class AddNotificationAddressRequest(TypedDict):
+    email: str
+
+
+class AddNotificationAddressResponse(TypedDict):
+    object: Literal["notification_address"]
+    id: str
+    confirmation_sent: Literal[True]
+
+
+class SendNotificationAddressAgainResponse(TypedDict):
+    object: Literal["notification_address"]
+    id: str
+    confirmation_sent: Literal[True]
+
+
+class RemoveNotificationAddressResponse(TypedDict):
+    object: Literal["notification_address"]
+    id: str
+    deleted: Literal[True]
+
+
+class CreateExportRequest(TypedDict):
+    resource: Literal[
+        "contacts",
+        "broadcast-recipients",
+        "unsubscribes",
+        "automations",
+        "domains",
+        "api-keys",
+        "logs",
+        "log-events",
+        "emails",
+        "suppressions",
+        "audit",
+    ]
+    filters: NotRequired[dict[str, str]]
+
+
+class Export(TypedDict):
+    object: Literal["export"]
+    id: str
+    resource: str
+    status: Literal["ready", "expired"]
+    created_at: str
+    expires_at: str
+    downloaded_at: str | None
+    download_url: str | None
 
 
 class ListLogsResponseDataItem(TypedDict):
@@ -2841,6 +3380,8 @@ class Inbox(TypedDict):
     kind: Literal["agent", "human"]
     shared: bool
     expires_at: str | None
+    signature: str | None
+    deactivate_at: str | None
     quarantined: int
     pending_approval: int
 
@@ -2857,6 +3398,7 @@ class ListInboxesResponseDataItem(TypedDict):
     kind: Literal["agent", "human"]
     shared: bool
     expires_at: str | None
+    deactivate_at: str | None
 
 
 class ListInboxesResponse(TypedDict):
@@ -2869,6 +3411,8 @@ class UpdateInboxRequest(TypedDict):
     name: NotRequired[str]
     from_name: NotRequired[str]
     expires_in: NotRequired[str | None]
+    signature: NotRequired[str | None]
+    deactivate_at: NotRequired[str | None]
 
 
 class RemoveInboxResponse(TypedDict):
@@ -2940,6 +3484,55 @@ class InboxSafety(TypedDict):
     private_codes: bool
     send_cap: int | None
     forward_to: list[str]
+
+
+class InboxForwardAddress(TypedDict):
+    object: Literal["inbox_forward_address"]
+    id: str
+    address: str
+    confirmed: bool
+    confirmed_at: str | None
+    created_at: str
+
+
+class ListInboxForwardAddressesResponse(TypedDict):
+    object: Literal["list"]
+    data: list[InboxForwardAddress]
+
+
+class CreateInboxForwardAddressRequest(TypedDict):
+    address: str
+
+
+class RemoveInboxForwardAddressResponse(TypedDict):
+    object: Literal["inbox_forward_address"]
+    id: str
+    deleted: Literal[True]
+
+
+class ReceivingFilters(TypedDict):
+    rejectSpamScore: int | None
+    stripAttachmentsMb: int | None
+    keepRawDays: int | None
+
+
+class InboxFiltersResponse(TypedDict):
+    object: Literal["inbox_filters"]
+    inbox_id: str
+    rejectSpamScore: int | None
+    stripAttachmentsMb: int | None
+    keepRawDays: int | None
+
+
+class SetInboxWebhookRequest(TypedDict):
+    endpoint_id: str | None
+
+
+class InboxWebhookResponse(TypedDict):
+    object: Literal["inbox_webhook"]
+    inbox_id: str
+    endpoint_id: str | None
+    every_inbox: bool
 
 
 class ListInboxLabelsResponseDataItem(TypedDict):
@@ -3085,6 +3678,16 @@ class RemoveInboxThreadResponse(TypedDict):
     object: Literal["inbox_thread"]
     id: str
     deleted: bool
+
+
+class AssignThreadRequest(TypedDict):
+    user_id: str | None
+
+
+class AssignThreadResponse(TypedDict):
+    object: Literal["thread_assignee"]
+    thread_id: str
+    user_id: str | None
 
 
 class AddInboxThreadLabelsRequest(TypedDict):
@@ -3262,6 +3865,20 @@ VerificationCode = TypedDict(
         | None,
     },
 )
+
+
+class MessagesImportResponse(TypedDict):
+    object: Literal["inbox_import"]
+    id: str
+    thread_id: str
+    status: Literal["imported", "duplicate"]
+
+
+class MessagesImportResponse2(TypedDict):
+    object: Literal["inbox_import"]
+    id: str
+    thread_id: str
+    status: Literal["imported", "duplicate"]
 
 
 class InboxReplyRequestAttachmentsItem(TypedDict):
@@ -3539,7 +4156,7 @@ class AgentAccountStatusClaim(TypedDict):
 
 
 class AgentAccountStatusLimits(TypedDict):
-    """Set while the account is unclaimed"""
+    """Set while the account is `unclaimed`; a `paid` account has its plan's limits"""
 
     receive_only: bool
     inboxes: int
@@ -3550,7 +4167,7 @@ class AgentAccountStatusLimits(TypedDict):
 
 class AgentAccountStatus(TypedDict):
     object: Literal["agent_account"]
-    status: Literal["unclaimed", "claimed"]
+    status: Literal["unclaimed", "paid", "claimed"]
     claim: AgentAccountStatusClaim | None
     limits: AgentAccountStatusLimits | None
 
@@ -3558,6 +4175,84 @@ class AgentAccountStatus(TypedDict):
 class AgentClaimEmail(TypedDict):
     object: Literal["claim_email"]
     status: Literal["queued"]
+
+
+class AgentBillingPlan(TypedDict):
+    """What the account has now"""
+
+    plan: Literal["free", "starter", "pro", "scale"]
+    rung: str
+    status: str
+    interval: Literal["month", "year"] | None
+    current_period_end: str | None
+    cancel_at: str | None
+
+
+class AgentBillingPlansItem(TypedDict):
+    rung: str
+    plan: Literal["starter", "pro", "scale"]
+    included_emails: int
+    monthly_price_cents: int
+    yearly_price_cents: int
+
+
+class AgentBillingPaymentDue(TypedDict):
+    """The invoice to pay with `POST /agent/billing/invoice`, or null"""
+
+    invoice_id: str
+    amount_cents: int
+    currency: str
+    due_date: str | None
+    cancel_after: str | None
+
+
+class AgentBillingPaymentsItem(TypedDict):
+    id: str
+    kind: Literal["plan", "invoice"]
+    status: Literal["challenged", "paid", "activated", "refunded", "failed", "expired"]
+    amount_cents: int
+    created_at: str
+
+
+class AgentBilling(TypedDict):
+    object: Literal["agent_billing"]
+    plan: AgentBillingPlan
+    plans: list[AgentBillingPlansItem]
+    payment_due: AgentBillingPaymentDue | None
+    payments: list[AgentBillingPaymentsItem]
+
+
+class AgentPlanRequest(TypedDict):
+    rung: Literal[
+        "starter",
+        "pro_60k",
+        "pro_120k",
+        "scale_240k",
+        "scale_600k",
+        "scale_1_2m",
+        "scale_1_8m",
+        "scale_3m",
+    ]
+    interval: NotRequired[Literal["month", "year"]]
+
+
+class AgentPaymentProcessing(TypedDict):
+    """The payment was received and is being applied; read `GET /agent/billing` again in a
+    moment
+    """
+
+    object: Literal["agent_payment"]
+    status: Literal["processing"]
+    payment_id: str
+
+
+class AgentPlanCancelRequest(TypedDict):
+    cancel: NotRequired[bool]
+
+
+class AgentPlanCancel(TypedDict):
+    object: Literal["agent_plan_cancel"]
+    cancel: bool
 
 
 class SendEmailRequestTagsItem(TypedDict):
