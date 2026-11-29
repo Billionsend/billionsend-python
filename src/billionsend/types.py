@@ -2737,6 +2737,7 @@ class EstimateVerificationResponse(TypedDict):
     in_run: int
     grant_remaining: int
     estimated_cents: int
+    payment_due: bool
 
 
 class StartVerificationRequest(TypedDict):
@@ -4197,7 +4198,9 @@ class AgentBillingPlansItem(TypedDict):
 
 
 class AgentBillingPaymentDue(TypedDict):
-    """The invoice to pay with `POST /agent/billing/invoice`, or null"""
+    """The oldest open invoice, of the plan or of deep verification, to pay with `POST
+    /agent/billing/invoice`, or null
+    """
 
     invoice_id: str
     amount_cents: int

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 (2026-11-29)
 
 The OpenAPI snapshot follows the published document (243 operations, up from 193). Nothing was removed.
 
@@ -10,6 +10,7 @@ The OpenAPI snapshot follows the published document (243 operations, up from 193
 - `billing.invoices.list` is a cursor list that only walks forward (`limit`, `after`): `invoices.list_all` takes no `before`. The generator makes an iterator for every list that takes `after` and answers `has_more`.
 - `emails.receiving.list` takes `start_date` and `end_date`. `Inbox` and `UpdateInboxRequest` carry `signature` and `deactivate_at`; `GetAutomationRunResponse` carries `status_reason`; `UsageResponse` carries `receiving`. A response made of several objects joined with `allOf` (`CreatedTeamInvitation`) is one `TypedDict` with all their fields, not `Any`.
 - Tests: the operation count (243) and the cursor-list count (37) follow the snapshot; the contract mock accepts a `message/rfc822` body and checks an integer path parameter as an integer.
+- The snapshot also follows the API's tax and deep-verification billing: `POST /agent/billing/plan` can answer 422 `tax_location_unknown`, the estimate of a verification answers `payment_due`, and `POST /verifications` can answer 403 `verification_payment_due`.
 
 ## 0.4.0 (2026-11-28)
 
