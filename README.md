@@ -5,7 +5,7 @@ The official Python client for the [BillionSend](https://billionsend.com) API: s
 - Sync (`BillionSend`) and async (`AsyncBillionSend`) clients with the same resources and methods.
 - Fully typed: request parameters and responses are `TypedDict`s, checked by mypy in strict mode.
 - One dependency: [`httpx`](https://www.python-httpx.org/).
-- A method for every one of the API's 243 operations (the built-in snapshot of the API document has exactly the operations the published document has), sends that never go out twice, retries, auto-paging iterators, live event streams that resume where they stopped, and webhook signature verification.
+- A method for every one of the API's 266 operations (the built-in snapshot of the API document has exactly the operations the published document has), sends that never go out twice, retries, auto-paging iterators, live event streams that resume where they stopped, and webhook signature verification.
 
 Documentation: https://billionsend.com/docs (Python guide: https://billionsend.com/docs/sdks/python).
 
@@ -155,6 +155,73 @@ def billionsend_webhook():
 
 Deliveries come from the fixed IP `51.161.117.92` with the header `User-Agent: BillionSend-Webhooks/1.0 (+https://billionsend.com/docs/concepts/webhooks)`; if your endpoint sits behind a WAF or Cloudflare, allow them as [the webhooks guide](https://billionsend.com/docs/concepts/webhooks) describes. `deliverability.warning` and `deliverability.paused` events carry `scope` (`"team"` or `"domain"`) and `domain` (`{"id", "name"}`, `None` for the team).
 
+## An agent that pays from its own wallet
+
+`agent.wallet.topup` needs no API key: the wallet that pays is the account. The first answer is a `402` whose `PAYMENT-REQUIRED` response header is the [x402](https://x402.org) challenge; sign it with your x402 client and repeat the request with the signed payment in the `PAYMENT-SIGNATURE` header. The first top-up of a wallet opens its account and returns its key once; later calls use `agent.wallet.get()` for the balance.
+
+```python
+from billionsend import BillionSend, BillionSendError
+
+client = BillionSend()  # no key yet
+try:
+    paid = client.agent.wallet.topup({"amount": 5})  # whole US dollars: 5, 10, 20 or 50
+except BillionSendError as error:
+    if error.status_code != 402 or error.response is None:
+        raise
+    challenge = error.response.headers["payment-required"]
+    paid = client.agent.wallet.topup(
+        {"amount": 5},
+        extra_headers={"PAYMENT-SIGNATURE": sign(challenge)},  # your x402 client
+    )
+
+agent = BillionSend(paid["api_key"])  # returned once, by the wallet's first top-up
+print(agent.agent.wallet.get()["balance_micros"])
+```
+
+## Pods
+
+A platform that gives its own customers email creates one pod per customer: its inboxes, domains, webhooks and keys are isolated from every other pod's. `client_id` is your id for the tenant, and a repeat create with it answers the live pod.
+
+```python
+pod = client.pods.create({"name": "Acme Inc.", "client_id": "customer_12345"})
+key = client.api_keys.create({"name": "acme", "pod_id": pod["id"]})  # reaches only this pod
+inbox = client.inboxes.create({"username": "support", "pod_id": pod["id"]})
+usage = client.pods.usage.get("customer_12345")  # a pod is read by its id or its client_id
+```
+
+## Calendar, AI editor and semantic search
+
+Every inbox has a calendar: invitations that arrive by mail land in it and events you create can invite attendees. The calendar's writes take `if_match`, the `etag` you read (`412` when the resource changed since). `templates.ai.draft` drafts a template from a prompt or a page and `templates.ai.review` checks one before it is sent. Thread search takes `mode`: `"text"` (the default), `"semantic"` or `"hybrid"`, the last two on an inbox with `semantic_search` switched on.
+
+```python
+event = client.inboxes.calendar.create_event(
+    "support@acme.dev",
+    {
+        "title": "Onboarding call",
+        "start": "2026-12-10T15:00:00",
+        "end": "2026-12-10T15:30:00",
+        "timezone": "Europe/Paris",
+        "attendees": [{"email": "ana@example.com"}],
+    },
+)
+agenda = client.inboxes.calendar.get_agenda(
+    "support@acme.dev", after="2026-12-10T00:00:00Z", before="2026-12-17T00:00:00Z"
+)
+client.inboxes.calendar.respond_to_event(
+    "support@acme.dev", event["event_id"], {"status": "accepted"}, if_match=event["etag"]
+)
+
+draft = client.templates.ai.draft({"prompt": "A welcome email for new customers of a bike shop"})
+review = client.templates.ai.review({"subject": "Welcome", "html": "<p>Hi {{{FIRST_NAME}}}</p>"})
+found = client.inboxes.threads.search(
+    "support@acme.dev", query="refund for a late parcel", mode="hybrid"
+)
+```
+
+## Testing
+
+`delivered@test.billionsend.com`, `bounced@test.billionsend.com`, `complained@test.billionsend.com` and `delayed@test.billionsend.com` answer the way a real mailbox would without sending anything, so your code and webhooks can be tested with no risk to your reputation (add `+label` to tell tests apart).
+
 ## Resources
 
 | Attribute | Covers |
@@ -170,7 +237,7 @@ Deliveries come from the fixed IP `51.161.117.92` with the header `User-Agent: B
 | `contact_properties`, `segments` (`.contacts`), `topics` | contact data and grouping; `topics.list` and `contacts.topics.list` are cursor lists (`limit`, `after`, `before`) with `list_all` |
 | `broadcast_groups` | create, list, get, update, remove, send, cancel: one message sent from several of the team's sending domains, one broadcast per domain |
 | `broadcasts` | create, list, get, update, delete, send, duplicate, cancel, pause, resume, unschedule, test, recipients, clicked_links; `dormant_check` and `include_dormant` on create, update and get switch the check for contacts who stopped opening |
-| `templates` (`.versions`) | create, list, get, update, delete, publish, duplicate; `versions.restore(id, version)` |
+| `templates` (`.versions`, `.ai`) | create, list, get, update, delete, publish, duplicate; `versions.restore(id, version)`; `ai.draft`, `ai.review` |
 | `webhooks` (`.events`) | create, list, get, update, delete, test, rotate_signing_secret; `events.list`, `events.get`, `events.replay`, `events.attempts.list` |
 | `suppressions` (`.batch`), `unsubscribes` | suppression list (`batch.add` takes `emails` and `domains`, `batch.remove`; `list(kind="email" \| "domain" \| "all")`; an entry's `email` is `None` on a domain entry, and `removable` is `False` for a bounce or a complaint) and opt-outs (`unsubscribes.list`, `unsubscribes.create`) |
 | `verifications` | availability, estimate, create, list, get |
@@ -183,11 +250,13 @@ Deliveries come from the fixed IP `51.161.117.92` with the header `User-Agent: B
 | `inboxes.agent` (`get`, `update`), `.safety` (`get`, `update`), `.labels` (create, list, update, delete), `.codes` (`latest`), `.quarantine` (`list`, `release`), `.drafts` (create, list, get, update, delete, send, reject) | inbox settings, labels, verification codes, held mail, drafts |
 | `inboxes.forward_addresses`, `.filters` (`set`), `.webhook` (`set`), `.messages` (`import_`) | forwarding addresses (list, create, send_confirmation, delete), inbox filters, the inbox's own webhook, and `messages.import_(inbox, message, received_at=...)`, which writes one historic message (`bytes` or `str`, sent as `message/rfc822`) into an inbox |
 | `inboxes.threads` (`.labels`, `.emails`) | list, search, assign, get, update, delete; thread labels; messages, reply and forward |
-| `agent` (`.billing`) | signup, status, claim_email; `billing.get`, `billing.subscribe`, `billing.pay_invoice`, `billing.cancel` |
+| `agent` (`.billing`, `.wallet`) | signup, status, claim_email; `billing.get`, `billing.subscribe`, `billing.pay_invoice`, `billing.cancel`; `wallet.get`, `wallet.topup` (no API key; pays with x402) |
 | `billing` (`.plans`, `.plan`, `.overage`, `.addons`, `.subscription`, `.portal`, `.invoices`) | `get`; `plans.list`; `plan.change`; `overage.set`; `addons.set`; `subscription.cancel`, `subscription.resume`; `portal.create`; `invoices.list` and `invoices.list_all` (a cursor list, newest first, forward only) |
 | `team` (`.members`, `.invitations`) | `get`, `update`; `members.list`, `members.update`, `members.remove`; `invitations.list`, `invitations.create`, `invitations.revoke`, `invitations.send_again` |
 | `notifications` (`.preferences`, `.addresses`) | `get`; `preferences.set`; `addresses.add`, `addresses.send_again`, `addresses.remove` |
 | `exports` | create, get |
+| `pods` (`.usage`) | create, list (and `list_all`, with the `client_id` filter), get, update, delete; `usage.get` |
+| `inboxes.identity`, `inboxes.calendar` | an inbox signing in to another app: `identity.get`, `identity.update`, `identity.authorize`; the inbox's calendar: `get`, `update`, `list_events`, `create_event`, `get_agenda`, `get_event`, `update_event`, `delete_event`, `list_event_instances`, `respond_to_event` (writes take `if_match`) |
 
 Each method is named after its operation's `operationId` in the API document: `emails.receiving.attachments.list` is `client.emails.receiving.attachments.list`, with camelCase written in snake_case (`agent.claimEmail` is `client.agent.claim_email`, `oauthGrants.list` is `client.oauth_grants.list`).
 

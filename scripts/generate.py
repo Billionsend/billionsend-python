@@ -345,6 +345,7 @@ class Operation:
     returns: str = "dict[str, Any]"
     stream: bool = False
     idempotency_key: bool = False
+    no_auth: bool = False  # the document gives it an empty ``security``: it takes no API key
     page_item: str | None = None
     page_type: str | None = None
 
@@ -376,6 +377,7 @@ def build_operations(spec: dict[str, Any], types: TypeGen) -> list[Operation]:
             idempotency_key=any(
                 p["in"] == "header" and p["name"].lower() == IDEMPOTENCY_KEY_HEADER for p in params
             ),
+            no_auth=op.get("security") == [],
         )
         for p in params:
             schema = p.get("schema", {})
@@ -665,7 +667,7 @@ def render_method(op: Operation, is_async: bool, aw: str) -> list[str]:
             call.append("body={} if params is None else params")
     if op.idempotency_key:
         call += ["idempotency_key=idempotency_key", "auto_idempotency_key=True"]
-    if op.path == "/agent/signup":
+    if op.no_auth:
         call.append("auth=False")
     call += ["extra_headers=extra_headers", "timeout=timeout"]
     lines.append(f"        response = {aw}self._client.request(")

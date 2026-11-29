@@ -104,6 +104,7 @@ def test_every_cursor_list_has_a_paginator() -> None:
     assert callable(client.topics.list_all)
     assert callable(client.contacts.topics.list_all)
     assert callable(client.broadcast_groups.list_all)
+    assert callable(client.pods.list_all)
 
 
 async def test_async_pages(async_client: AsyncBillionSend, mock: ContractMock) -> None:

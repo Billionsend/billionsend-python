@@ -32,8 +32,18 @@ __all__ = [
     "AgentSignupResponse",
     "AgentSignupResponseClaim",
     "AgentSignupResponseLimits",
+    "AgentWallet",
+    "AgentWalletFreeAllowance",
+    "AgentWalletLedgerItem",
+    "AgentWalletLimits",
+    "AgentWalletPendingTopupsItem",
+    "AgentWalletPricesItem",
+    "AgentWalletTopup",
+    "AgentWalletTopupRequest",
     "AssignThreadRequest",
     "AssignThreadResponse",
+    "AuthorizeInboxIdentityRequest",
+    "AuthorizeInboxIdentityResponse",
     "AutomationConnection",
     "AutomationIdResponse",
     "AutomationIssue",
@@ -71,6 +81,13 @@ __all__ = [
     "Brand",
     "BroadcastGroupIdResponse",
     "BroadcastIdResponse",
+    "Calendar",
+    "CalendarAttendee",
+    "CalendarAttendeeInvitation",
+    "CalendarEvent",
+    "CalendarEventItem",
+    "CalendarEventItemRecurrence",
+    "CalendarEventRecurrence",
     "CancelAutomationRunResponse",
     "CancelBroadcastGroupResponse",
     "CancelBroadcastResponse",
@@ -95,6 +112,9 @@ __all__ = [
     "CreateBroadcastGroupRequest",
     "CreateBroadcastGroupResponse",
     "CreateBroadcastRequest",
+    "CreateCalendarEventRequest",
+    "CreateCalendarEventRequestAttendeesItem",
+    "CreateCalendarEventRequestRecurrence",
     "CreateContactImportForm",
     "CreateContactImportResponse",
     "CreateContactPropertyRequest",
@@ -115,6 +135,8 @@ __all__ = [
     "CreateInboxForwardAddressRequest",
     "CreateInboxLabelRequest",
     "CreateInboxRequest",
+    "CreatePodRequest",
+    "CreatePodRequestLimits",
     "CreateSegmentRequest",
     "CreateSuppressionRequest",
     "CreateTeamInvitationRequest",
@@ -124,6 +146,8 @@ __all__ = [
     "CreateWebhookRequest",
     "CreateWebhookResponse",
     "CreatedTeamInvitation",
+    "DeleteCalendarEventResponse",
+    "DeleteCalendarEventResponse1",
     "DeleteInboxDraftResponse",
     "DeleteReceivedEmailResponse",
     "DeliverabilityResponse",
@@ -189,6 +213,7 @@ __all__ = [
     "InboxForwardAddress",
     "InboxForwardRequest",
     "InboxForwardRequestAttachmentsItem",
+    "InboxIdentity",
     "InboxLabel",
     "InboxRelease",
     "InboxReplyRequest",
@@ -228,6 +253,7 @@ __all__ = [
     "ListBroadcastRecipientsResponseDataItemClickedLinksItem",
     "ListBroadcastsResponse",
     "ListBroadcastsResponseDataItem",
+    "ListCalendarEventsResponse",
     "ListContactImportsResponse",
     "ListContactPropertiesResponse",
     "ListContactPropertiesResponseDataItem",
@@ -311,6 +337,18 @@ __all__ = [
     "PauseBroadcastResponse",
     "PlanChangeRequest",
     "PlanChangeResponse",
+    "Pod",
+    "PodDeliverability",
+    "PodLimits",
+    "PodUsage",
+    "PodUsageDaysItem",
+    "PodUsageDeliverability",
+    "PodUsageDomains",
+    "PodUsageInboxes",
+    "PodUsagePeriod",
+    "PodUsageToday",
+    "PodsDeleteResponse",
+    "PodsListResponse",
     "PortalSessionResponse",
     "ReceivedEmailForwardRequest",
     "ReceivedEmailForwardRequestAttachmentsItem",
@@ -344,6 +382,7 @@ __all__ = [
     "ReplayDeadEventsResponse",
     "ReplayEventResponse",
     "ReplayWebhookEventResponse",
+    "RespondToCalendarEventRequest",
     "ResumeBroadcastResponse",
     "ResumeSubscriptionResponse",
     "RetryAutomationRunResponse",
@@ -401,6 +440,14 @@ __all__ = [
     "Team",
     "TeamInvitation",
     "TeamMember",
+    "TemplateAiDraft",
+    "TemplateAiDraftBrand",
+    "TemplateAiDraftRequest",
+    "TemplateAiDraftSourcePage",
+    "TemplateAiReview",
+    "TemplateAiReviewFindingsItem",
+    "TemplateAiReviewRequest",
+    "TemplateAiUsage",
     "TemplateIdResponse",
     "TemplateVariable",
     "TemplateVariableInput",
@@ -419,6 +466,10 @@ __all__ = [
     "UpdateBrandRequest",
     "UpdateBroadcastGroupRequest",
     "UpdateBroadcastRequest",
+    "UpdateCalendarEventRequest",
+    "UpdateCalendarEventRequestAttendeesItem",
+    "UpdateCalendarEventRequestRecurrence",
+    "UpdateCalendarRequest",
     "UpdateContactPropertyRequest",
     "UpdateContactRequest",
     "UpdateContactTopicsRequest",
@@ -435,9 +486,13 @@ __all__ = [
     "UpdateInboxAgentResponse",
     "UpdateInboxDraftRequest",
     "UpdateInboxDraftRequestAttachmentsItem",
+    "UpdateInboxIdentityRequest",
+    "UpdateInboxIdentityResponse",
     "UpdateInboxLabelRequest",
     "UpdateInboxRequest",
     "UpdateInboxThreadRequest",
+    "UpdatePodRequest",
+    "UpdatePodRequestLimits",
     "UpdateSegmentRequest",
     "UpdateTeamMemberRequest",
     "UpdateTeamMemberResponse",
@@ -1429,6 +1484,7 @@ class CreateDomainRequest(TypedDict):
     unsubscribe_subdomain: NotRequired[str]
     capabilities: NotRequired[CreateDomainRequestCapabilities]
     tls: NotRequired[Any]
+    pod_id: NotRequired[str]
 
 
 class CreateDomainResponseUnsubscribePage(TypedDict):
@@ -1491,6 +1547,7 @@ class CreateDomainResponse(TypedDict):
     unsubscribe_page: CreateDomainResponseUnsubscribePage
     capabilities: CreateDomainResponseCapabilities
     receiving_catch_all: bool
+    pod_id: str | None
     shared: bool
     sending_mode: NotRequired[Literal["open", "reply_only", "receive_only"]]
     sending_mode_reason: NotRequired[Literal["plan", "platform"] | None]
@@ -1541,6 +1598,7 @@ class ListDomainsResponseDataItem(TypedDict):
     unsubscribe_page: ListDomainsResponseDataItemUnsubscribePage
     capabilities: ListDomainsResponseDataItemCapabilities
     receiving_catch_all: bool
+    pod_id: str | None
     shared: bool
     sending_mode: NotRequired[Literal["open", "reply_only", "receive_only"]]
     sending_mode_reason: NotRequired[Literal["plan", "platform"] | None]
@@ -1639,6 +1697,7 @@ class GetDomainResponse(TypedDict):
     unsubscribe_page: GetDomainResponseUnsubscribePage
     capabilities: GetDomainResponseCapabilities
     receiving_catch_all: bool
+    pod_id: str | None
     shared: bool
     sending_mode: NotRequired[Literal["open", "reply_only", "receive_only"]]
     sending_mode_reason: NotRequired[Literal["plan", "platform"] | None]
@@ -1748,6 +1807,7 @@ class ClaimDomainRequest(TypedDict):
     open_tracking: NotRequired[bool]
     click_tracking: NotRequired[bool]
     tracking_subdomain: NotRequired[str]
+    pod_id: NotRequired[str]
 
 
 class DomainClaimRecord(TypedDict):
@@ -1780,6 +1840,7 @@ class CreateApiKeyRequest(TypedDict):
     permission: NotRequired[Literal["full_access", "sending_access"]]
     domain_id: NotRequired[str | None]
     inbox_id: NotRequired[str | None]
+    pod_id: NotRequired[str | None]
 
 
 class CreateApiKeyResponse(TypedDict):
@@ -1793,6 +1854,7 @@ class ListApiKeysResponseDataItem(TypedDict):
     created_at: str
     last_used_at: str | None
     inbox_id: str | None
+    pod_id: str | None
 
 
 class ListApiKeysResponse(TypedDict):
@@ -1874,10 +1936,17 @@ class CreateWebhookRequest(TypedDict):
             "inbox.draft.sent",
             "inbox.draft.deleted",
             "inbox.draft.send_failed",
+            "calendar.event.created",
+            "calendar.event.updated",
+            "calendar.event.deleted",
+            "calendar.event.responded",
+            "calendar.event.starting",
+            "calendar.event.ending",
         ]
     ]
     inbox_ids: NotRequired[list[str] | None]
     signing_secret: NotRequired[str]
+    pod_id: NotRequired[str]
 
 
 class CreateWebhookResponse(TypedDict):
@@ -1893,6 +1962,7 @@ class ListWebhooksResponseDataItem(TypedDict):
     status: Literal["enabled", "disabled"]
     events: list[str] | None
     inbox_ids: list[str] | None
+    pod_id: str | None
 
 
 class ListWebhooksResponse(TypedDict):
@@ -1908,6 +1978,7 @@ class GetWebhookResponse(TypedDict):
     status: Literal["enabled", "disabled"]
     events: list[str] | None
     inbox_ids: list[str] | None
+    pod_id: str | None
     object: Literal["webhook"]
     signing_secret: NotRequired[str]
     previous_secret_expires_at: str | None
@@ -1972,6 +2043,12 @@ class UpdateWebhookRequest(TypedDict):
                 "inbox.draft.sent",
                 "inbox.draft.deleted",
                 "inbox.draft.send_failed",
+                "calendar.event.created",
+                "calendar.event.updated",
+                "calendar.event.deleted",
+                "calendar.event.responded",
+                "calendar.event.starting",
+                "calendar.event.ending",
             ]
         ]
     ]
@@ -2153,6 +2230,79 @@ class UnsubscribeResponse(TypedDict):
     domain: str | None
     created_at: str
     object: Literal["unsubscribe"]
+
+
+class TemplateAiDraftRequest(TypedDict):
+    prompt: NotRequired[str]
+    url: NotRequired[str]
+
+
+class TemplateAiDraftBrand(TypedDict):
+    color: str | None
+    source: Literal["team", "page", "none"]
+
+
+class TemplateAiDraftSourcePage(TypedDict):
+    """The page that was read, after redirects; null when no url was given."""
+
+    url: str
+    title: str | None
+
+
+class TemplateAiUsage(TypedDict):
+    used: int
+    limit: int
+
+
+class TemplateAiDraft(TypedDict):
+    object: Literal["template_draft"]
+    subject: str
+    preview_text: str
+    html: str
+    text: str
+    brand: TemplateAiDraftBrand
+    source_page: TemplateAiDraftSourcePage | None
+    usage: TemplateAiUsage
+
+
+class TemplateAiReviewRequest(TypedDict):
+    subject: NotRequired[str]
+    preview_text: NotRequired[str]
+    html: str
+
+
+class TemplateAiReviewFindingsItem(TypedDict):
+    code: Literal[
+        "subject_empty",
+        "subject_long",
+        "subject_shouting",
+        "preview_text_missing",
+        "placeholder_text",
+        "link_empty",
+        "link_insecure",
+        "example_domain",
+        "image_alt_missing",
+        "typo",
+        "grammar",
+        "subject_preview_mismatch",
+        "subject_weak",
+        "spammy_wording",
+        "link_text_mismatch",
+        "tone_inconsistent",
+        "content_unclear",
+    ]
+    level: Literal["error", "warning", "info"]
+    where: Literal["subject", "preview_text", "body", "link"]
+    excerpt: str | None
+    message: str
+    suggestion: str | None
+
+
+class TemplateAiReview(TypedDict):
+    object: Literal["email_review"]
+    findings: list[TemplateAiReviewFindingsItem]
+    ai: Literal["ok", "unavailable", "capped"]
+    usage: TemplateAiUsage
 
 
 class TemplateVariableInput(TypedDict):
@@ -2824,6 +2974,115 @@ class UpdateBrandRequest(TypedDict):
     show_topics: NotRequired[bool]
 
 
+class CreatePodRequestLimits(TypedDict):
+    inboxes: NotRequired[int | None]
+    domains: NotRequired[int | None]
+    daily_sends: NotRequired[int | None]
+    period_sends: NotRequired[int | None]
+
+
+class CreatePodRequest(TypedDict):
+    name: str
+    client_id: NotRequired[str]
+    limits: NotRequired[CreatePodRequestLimits]
+
+
+class PodLimits(TypedDict):
+    inboxes: int | None
+    domains: int | None
+    daily_sends: int | None
+    period_sends: int | None
+
+
+class Pod(TypedDict):
+    object: Literal["pod"]
+    id: str
+    name: str
+    client_id: str | None
+    limits: PodLimits
+    status: Literal["active", "suspended"]
+    suspended_by: Literal["team", "platform"] | None
+    inbox_count: int
+    domain_count: int
+    created_at: str
+    updated_at: str
+
+
+class PodsListResponse(TypedDict):
+    object: Literal["list"]
+    has_more: bool
+    data: list[Pod]
+
+
+class UpdatePodRequestLimits(TypedDict):
+    inboxes: NotRequired[int | None]
+    domains: NotRequired[int | None]
+    daily_sends: NotRequired[int | None]
+    period_sends: NotRequired[int | None]
+
+
+class UpdatePodRequest(TypedDict):
+    name: NotRequired[str]
+    limits: NotRequired[UpdatePodRequestLimits]
+    status: NotRequired[Literal["active", "suspended"]]
+
+
+class PodsDeleteResponse(TypedDict):
+    object: Literal["pod"]
+    id: str
+    deleted: Literal[True]
+
+
+class PodUsageInboxes(TypedDict):
+    count: int
+    limit: int | None
+
+
+class PodUsageDomains(TypedDict):
+    count: int
+    limit: int | None
+
+
+class PodUsagePeriod(TypedDict):
+    start: str
+    accepted: int
+    limit: int | None
+
+
+class PodUsageToday(TypedDict):
+    day: str
+    accepted: int
+    limit: int | None
+
+
+class PodUsageDaysItem(TypedDict):
+    day: str
+    accepted: int
+    sent: int
+    delivered: int
+    bounced: int
+    hard_bounced: int
+    complained: int
+    received: int
+
+
+class PodUsageDeliverability(TypedDict):
+    status: Literal["ok", "warning", "paused"]
+    bounce_rate: float
+    complaint_rate: float
+
+
+class PodUsage(TypedDict):
+    object: Literal["pod_usage"]
+    pod_id: str
+    inboxes: PodUsageInboxes
+    domains: PodUsageDomains
+    period: PodUsagePeriod
+    today: PodUsageToday
+    days: list[PodUsageDaysItem]
+    deliverability: PodUsageDeliverability
+
+
 class UsageResponseEmailsDailyByKind(TypedDict):
     """BillionSend extension: `used` split by where the mail came from; the three add up to
     `used`
@@ -3363,6 +3622,7 @@ class CreateInboxRequest(TypedDict):
     kind: NotRequired[Literal["agent", "human"]]
     expires_in: NotRequired[str | None]
     safety: NotRequired[InboxSafetyPatch]
+    pod_id: NotRequired[str]
 
 
 class Inbox(TypedDict):
@@ -3383,8 +3643,10 @@ class Inbox(TypedDict):
     expires_at: str | None
     signature: str | None
     deactivate_at: str | None
+    semantic_search: bool
     quarantined: int
     pending_approval: int
+    pod_id: str | None
 
 
 class ListInboxesResponseDataItem(TypedDict):
@@ -3400,6 +3662,7 @@ class ListInboxesResponseDataItem(TypedDict):
     shared: bool
     expires_at: str | None
     deactivate_at: str | None
+    pod_id: str | None
 
 
 class ListInboxesResponse(TypedDict):
@@ -3414,6 +3677,7 @@ class UpdateInboxRequest(TypedDict):
     expires_in: NotRequired[str | None]
     signature: NotRequired[str | None]
     deactivate_at: NotRequired[str | None]
+    semantic_search: NotRequired[bool]
 
 
 class RemoveInboxResponse(TypedDict):
@@ -3470,6 +3734,38 @@ class UpdateInboxAgentRequest(TypedDict):
 class UpdateInboxAgentResponse(TypedDict):
     object: Literal["inbox_agent"]
     id: str
+
+
+class InboxIdentity(TypedDict):
+    object: Literal["inbox_identity"]
+    enabled: bool
+    allowed_clients: list[str]
+
+
+class UpdateInboxIdentityRequest(TypedDict):
+    enabled: NotRequired[bool]
+    allowed_clients: NotRequired[list[str]]
+
+
+class UpdateInboxIdentityResponse(TypedDict):
+    object: Literal["inbox_identity"]
+    id: str
+    enabled: bool
+
+
+class AuthorizeInboxIdentityRequest(TypedDict):
+    auth_token: str
+    client_id: str
+
+
+class AuthorizeInboxIdentityResponse(TypedDict):
+    object: Literal["inbox_identity_authorization"]
+    sign_in_id: str
+    status: Literal["approved"]
+    client_id: str
+    app_host: str
+    redirect_host: str
+    scope: list[str]
 
 
 class InboxSafety(TypedDict):
@@ -3610,6 +3906,7 @@ SearchInboxThreadsResponseDataItem = TypedDict(
         "received_at": str,
         "folder": Literal["inbox", "archive", "spam", "sent", "trash"],
         "matched_email_id": str | None,
+        "score": NotRequired[float],
         "highlights": SearchInboxThreadsResponseDataItemHighlights,
     },
 )
@@ -4119,6 +4416,187 @@ ReceivedEmailForwardRequest = TypedDict(
 )
 
 
+class Calendar(TypedDict):
+    object: Literal["calendar"]
+    inbox_id: str
+    timezone: str
+    event_count: int
+    etag: str
+    created_at: str | None
+    updated_at: str | None
+
+
+class UpdateCalendarRequest(TypedDict):
+    timezone: NotRequired[str]
+
+
+class CalendarEventItemRecurrence(TypedDict):
+    rule: str
+    exdates: list[str]
+
+
+class CalendarEventItem(TypedDict):
+    event_id: str
+    kind: Literal["single", "series", "instance"]
+    series_id: str | None
+    original_start: str | None
+    original_start_at: str | None
+    is_exception: bool
+    title: str
+    location: str | None
+    status: Literal["confirmed", "tentative", "cancelled"]
+    all_day: bool
+    start: str
+    end: str
+    timezone: str
+    start_at: str
+    end_at: str
+    recurrence: CalendarEventItemRecurrence | None
+    attendee_count: int
+    organizer_email: str | None
+    source: Literal["api", "email"]
+    origin_email_id: str | None
+    uid: str
+    sequence: int
+    response_status: Literal["needs_action", "accepted", "declined", "tentative"] | None
+    etag: str
+    created_at: str
+    updated_at: str
+
+
+class ListCalendarEventsResponse(TypedDict):
+    events: list[CalendarEventItem]
+    count: int
+    next_page_token: str | None
+
+
+class CreateCalendarEventRequestAttendeesItem(TypedDict):
+    email: str
+    name: NotRequired[str | None]
+    role: NotRequired[Literal["required", "optional"]]
+
+
+class CreateCalendarEventRequestRecurrence(TypedDict):
+    rule: str
+    exdates: NotRequired[list[str]]
+
+
+class CreateCalendarEventRequest(TypedDict):
+    title: str
+    description: NotRequired[str | None]
+    location: NotRequired[str | None]
+    metadata: NotRequired[dict[str, Any]]
+    attendees: NotRequired[list[CreateCalendarEventRequestAttendeesItem]]
+    send_invites: NotRequired[bool]
+    status: NotRequired[Literal["confirmed", "tentative"]]
+    all_day: NotRequired[bool]
+    start: str
+    end: str
+    timezone: NotRequired[str]
+    recurrence: NotRequired[CreateCalendarEventRequestRecurrence]
+    client_id: NotRequired[str]
+
+
+class CalendarEventRecurrence(TypedDict):
+    rule: str
+    exdates: list[str]
+
+
+class CalendarAttendeeInvitation(TypedDict):
+    """The invitation mail this person was sent: pending, sent, held (the inbox's rules
+    kept it as a draft for a person) or failed (error says why); null when none was
+    asked for
+    """
+
+    status: Literal["pending", "sent", "held", "failed"]
+    sequence: int
+    error: str | None
+
+
+class CalendarAttendee(TypedDict):
+    email: str
+    name: str | None
+    role: Literal["required", "optional"]
+    status: Literal["needs_action", "accepted", "declined", "tentative"]
+    comment: str | None
+    responded_at: str | None
+    invitation: CalendarAttendeeInvitation | None
+
+
+class CalendarEvent(TypedDict):
+    event_id: str
+    kind: Literal["single", "series", "instance"]
+    series_id: str | None
+    original_start: str | None
+    original_start_at: str | None
+    is_exception: bool
+    title: str
+    location: str | None
+    status: Literal["confirmed", "tentative", "cancelled"]
+    all_day: bool
+    start: str
+    end: str
+    timezone: str
+    start_at: str
+    end_at: str
+    recurrence: CalendarEventRecurrence | None
+    attendee_count: int
+    organizer_email: str | None
+    source: Literal["api", "email"]
+    origin_email_id: str | None
+    uid: str
+    sequence: int
+    response_status: Literal["needs_action", "accepted", "declined", "tentative"] | None
+    etag: str
+    created_at: str
+    updated_at: str
+    description: str | None
+    metadata: dict[str, Any]
+    attendees: list[CalendarAttendee]
+
+
+class UpdateCalendarEventRequestAttendeesItem(TypedDict):
+    email: str
+    name: NotRequired[str | None]
+    role: NotRequired[Literal["required", "optional"]]
+
+
+class UpdateCalendarEventRequestRecurrence(TypedDict):
+    """null makes a series a one-off event"""
+
+    rule: str
+    exdates: NotRequired[list[str]]
+
+
+class UpdateCalendarEventRequest(TypedDict):
+    title: NotRequired[str]
+    description: NotRequired[str | None]
+    location: NotRequired[str | None]
+    metadata: NotRequired[dict[str, Any]]
+    attendees: NotRequired[list[UpdateCalendarEventRequestAttendeesItem]]
+    send_invites: NotRequired[bool]
+    status: NotRequired[Literal["confirmed", "tentative", "cancelled"]]
+    all_day: NotRequired[bool]
+    start: NotRequired[str]
+    end: NotRequired[str]
+    timezone: NotRequired[str]
+    recurrence: NotRequired[UpdateCalendarEventRequestRecurrence | None]
+
+
+class DeleteCalendarEventResponse1(TypedDict):
+    deleted: Literal[True]
+    event_id: str
+
+
+DeleteCalendarEventResponse: TypeAlias = DeleteCalendarEventResponse1 | CalendarEvent
+
+
+class RespondToCalendarEventRequest(TypedDict):
+    status: Literal["accepted", "declined", "tentative"]
+    comment: NotRequired[str | None]
+    send_reply: NotRequired[bool]
+
+
 class AgentSignupRequest(TypedDict):
     human_email: str
     name: str
@@ -4211,7 +4689,7 @@ class AgentBillingPaymentDue(TypedDict):
 
 class AgentBillingPaymentsItem(TypedDict):
     id: str
-    kind: Literal["plan", "invoice"]
+    kind: Literal["plan", "invoice", "topup"]
     status: Literal["challenged", "paid", "activated", "refunded", "failed", "expired"]
     amount_cents: int
     created_at: str
@@ -4256,6 +4734,73 @@ class AgentPlanCancelRequest(TypedDict):
 class AgentPlanCancel(TypedDict):
     object: Literal["agent_plan_cancel"]
     cancel: bool
+
+
+class AgentWalletPendingTopupsItem(TypedDict):
+    id: str
+    amount_cents: int
+    created_at: str
+
+
+class AgentWalletPricesItem(TypedDict):
+    item: Literal["send", "inbox", "receive", "verify"]
+    per: Literal["recipient", "inbox", "message", "address"]
+    price_micros: int
+
+
+class AgentWalletFreeAllowance(TypedDict):
+    """What the account gets without paying: used before the balance is"""
+
+    emails_per_day: int
+    received_per_day: int
+    inboxes: int
+
+
+class AgentWalletLimits(TypedDict):
+    """The most the balance can buy: sends and received messages in a UTC day (the Free
+    ones included), and inboxes held in all
+    """
+
+    emails_per_day: int
+    received_per_day: int
+    inboxes: int
+
+
+class AgentWalletLedgerItem(TypedDict):
+    id: str
+    kind: Literal["topup", "charge", "refund"]
+    item: str
+    units: int
+    amount_micros: int
+    balance_after_micros: int
+    created_at: str
+
+
+class AgentWallet(TypedDict):
+    object: Literal["agent_wallet"]
+    address: str
+    currency: Literal["usd"]
+    balance_micros: int
+    topped_up_micros: int
+    pending_topups: list[AgentWalletPendingTopupsItem]
+    prices: list[AgentWalletPricesItem]
+    free_allowance: AgentWalletFreeAllowance
+    limits: AgentWalletLimits
+    topup_amounts: list[int]
+    ledger: list[AgentWalletLedgerItem]
+
+
+class AgentWalletTopupRequest(TypedDict):
+    amount: int
+    new_key: NotRequired[bool]
+
+
+class AgentWalletTopup(TypedDict):
+    object: Literal["agent_wallet_topup"]
+    status: Literal["credited", "processing"]
+    payment_id: str
+    api_key: str | None
+    wallet: Any
 
 
 class SendEmailRequestTagsItem(TypedDict):
@@ -4722,6 +5267,21 @@ class DomainDeliverability(TypedDict):
     pause_margin: float
 
 
+class PodDeliverability(TypedDict):
+    pod_id: str
+    name: str
+    client_id: str | None
+    status: Literal["ok", "warning", "paused"]
+    emails_sent: int
+    hard_bounce_rate: float
+    complaint_rate: float
+    hard_bounces: int
+    complaints: int
+    delivered: int
+    window_days: int
+    tier: Literal["ok", "warning", "paused", "insufficient"]
+
+
 class DeliverabilityResponse(TypedDict):
     object: Literal["deliverability"]
     score: float | None
@@ -4737,3 +5297,4 @@ class DeliverabilityResponse(TypedDict):
     guardrail_status: Literal["ok", "warning", "paused"]
     score_version: int
     domains: list[DomainDeliverability]
+    pods: list[PodDeliverability]

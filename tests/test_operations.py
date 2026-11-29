@@ -244,7 +244,7 @@ def test_the_request_lands_where_the_contract_puts_it(
         assert request.content == b""
         assert "content-type" not in request.headers
     # Authorization is the key, except on the one call that takes none.
-    if spec.path == "/agent/signup":
+    if spec.raw.get("security") == []:
         assert "authorization" not in request.headers
     else:
         assert request.headers["authorization"].startswith("Bearer bs_")
@@ -345,7 +345,7 @@ def test_sending_operations_always_carry_a_key(api: Api, mock: ContractMock, spe
 
 def test_the_only_header_parameters_are_the_ones_the_sdk_knows() -> None:
     names = {p["name"] for s in SPECS for p in s.header_params}
-    assert names == {"Idempotency-Key", "x-batch-validation"}
+    assert names == {"Idempotency-Key", "x-batch-validation", "If-Match"}
 
 
 # ----------------------------------------------------------------- the answer
@@ -382,9 +382,11 @@ EXPECTED_ERROR: dict[int, type[BillionSendError]] = {
     402: BillionSendError,
     409: ConflictError,
     410: BillionSendError,
+    412: BillionSendError,
     413: BillionSendError,
     422: ValidationError,
     429: RateLimitError,
+    502: APIError,
     503: APIError,
 }
 
@@ -423,7 +425,7 @@ LISTS = [s for s in SPECS if s.cursor_list]
 
 
 def test_the_cursor_lists_are_the_ones_the_contract_declares() -> None:
-    assert len(LISTS) == 37
+    assert len(LISTS) == 38
 
 
 def _page(spec: Spec, ids: list[str], has_more: bool) -> dict[str, Any]:

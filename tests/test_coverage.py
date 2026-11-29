@@ -383,6 +383,52 @@ CALLS: dict[tuple[str, str], Call] = {
     ("POST", "/agent/billing/plan"): lambda c, b: c.agent.billing.subscribe(b),
     ("POST", "/agent/billing/invoice"): lambda c, b: c.agent.billing.pay_invoice(),
     ("POST", "/agent/billing/cancel"): lambda c, b: c.agent.billing.cancel(b),
+    # Pods, wallet, AI editor, identity, calendar
+    ("POST", "/pods"): lambda c, b: c.pods.create(b),
+    ("GET", "/pods"): lambda c, b: c.pods.list(limit=5, client_id="customer-7"),
+    ("GET", "/pods/{pod_id}"): lambda c, b: c.pods.get(ID),
+    ("PATCH", "/pods/{pod_id}"): lambda c, b: c.pods.update(ID, b),
+    ("DELETE", "/pods/{pod_id}"): lambda c, b: c.pods.delete(ID),
+    ("GET", "/pods/{pod_id}/usage"): lambda c, b: c.pods.usage.get(ID),
+    ("GET", "/agent/wallet"): lambda c, b: c.agent.wallet.get(),
+    ("POST", "/agent/wallet/topup"): lambda c, b: c.agent.wallet.topup(
+        b, extra_headers={"PAYMENT-SIGNATURE": "signed"}
+    ),
+    ("POST", "/templates/ai/draft"): lambda c, b: c.templates.ai.draft(b),
+    ("POST", "/templates/ai/review"): lambda c, b: c.templates.ai.review(b),
+    ("GET", "/inboxes/{inbox_id}/identity"): lambda c, b: c.inboxes.identity.get(INBOX),
+    ("PATCH", "/inboxes/{inbox_id}/identity"): lambda c, b: c.inboxes.identity.update(INBOX, b),
+    ("POST", "/inboxes/{inbox_id}/identity/authorize"): lambda c, b: c.inboxes.identity.authorize(
+        INBOX, b
+    ),
+    ("GET", "/inboxes/{inbox_id}/calendar"): lambda c, b: c.inboxes.calendar.get(INBOX),
+    ("PATCH", "/inboxes/{inbox_id}/calendar"): lambda c, b: c.inboxes.calendar.update(
+        INBOX, b, if_match='"v3"'
+    ),
+    ("GET", "/inboxes/{inbox_id}/calendar/events"): lambda c, b: c.inboxes.calendar.list_events(
+        INBOX, limit=5, page_token="next"
+    ),
+    ("POST", "/inboxes/{inbox_id}/calendar/events"): lambda c, b: c.inboxes.calendar.create_event(
+        INBOX, b
+    ),
+    ("GET", "/inboxes/{inbox_id}/calendar/agenda"): lambda c, b: c.inboxes.calendar.get_agenda(
+        INBOX, after="2026-12-01T00:00:00Z", before="2026-12-08T00:00:00Z"
+    ),
+    ("GET", "/inboxes/{inbox_id}/calendar/events/{event_id}"): lambda c, b: (
+        c.inboxes.calendar.get_event(INBOX, ID)
+    ),
+    ("PATCH", "/inboxes/{inbox_id}/calendar/events/{event_id}"): lambda c, b: (
+        c.inboxes.calendar.update_event(INBOX, ID, b, if_match='"v3"')
+    ),
+    ("DELETE", "/inboxes/{inbox_id}/calendar/events/{event_id}"): lambda c, b: (
+        c.inboxes.calendar.delete_event(INBOX, ID, send_invites="true", if_match='"v3"')
+    ),
+    ("GET", "/inboxes/{inbox_id}/calendar/events/{event_id}/instances"): lambda c, b: (
+        c.inboxes.calendar.list_event_instances(INBOX, ID, limit=10)
+    ),
+    ("POST", "/inboxes/{inbox_id}/calendar/events/{event_id}/respond"): lambda c, b: (
+        c.inboxes.calendar.respond_to_event(INBOX, ID, b, if_match='"v3"')
+    ),
 }
 
 # The raw message ``inboxes.messages.import_`` sends as ``message/rfc822``.
@@ -418,7 +464,7 @@ def body_for(key: tuple[str, str]) -> Any:
 
 
 def test_table_matches_the_contract() -> None:
-    assert len(OPERATION_KEYS) == 243
+    assert len(OPERATION_KEYS) == 266
     assert set(CALLS) == OPERATION_KEYS
 
 
@@ -503,7 +549,7 @@ def test_sync_and_async_have_the_same_surface() -> None:
         async_methods |= _public_methods(getattr(async_, name), name)
     assert sync_methods == async_methods
     operations = {m for m in sync_methods if not m.endswith("_all")}
-    assert len(operations) == len(OPERATION_KEYS) == 243
+    assert len(operations) == len(OPERATION_KEYS) == 266
 
 
 def test_idempotency_key_where_the_contract_declares_it() -> None:
@@ -560,4 +606,4 @@ def test_every_cursor_list_has_an_iterator() -> None:
                 assert callable(getattr(method.__self__, method.__name__ + "_all", None)), op[
                     "operationId"
                 ]
-    assert len(lists) == 37
+    assert len(lists) == 38

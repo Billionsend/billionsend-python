@@ -37,6 +37,9 @@ MARKERS = {
     "agent loop": "def answer(question: str)",
     "resume a stream": "last_event_id=saved_position",
     "webhooks": "def billionsend_webhook()",
+    "wallet": "client.agent.wallet.topup",
+    "pods": "client.pods.create",
+    "calendar": "client.inboxes.calendar.create_event",
     "csv import": 'with open("contacts.csv"',
     "brand": "client.brand.update(",
     "pagination": "client.contacts.list_all(limit=100)",
@@ -247,6 +250,65 @@ def test_webhook_example(env: ContractMock) -> None:
     assert handler() == ("", 400)
     assert bounced == ["e1"]
     assert verify_webhook(payload, headers, SECRET)["type"] == "email.bounced"
+
+
+def test_wallet_example(env: ContractMock) -> None:
+    env.error(
+        "POST",
+        "/agent/wallet/topup",
+        402,
+        "payment_required",
+        "Pay",
+        headers={"payment-required": "challenge"},
+    )
+    env.respond(
+        "POST",
+        "/agent/wallet/topup",
+        200,
+        json_body=response("/agent/wallet/topup", api_key=API_KEY),
+    )
+    signed: list[str] = []
+
+    def sign(challenge: str) -> str:
+        signed.append(challenge)
+        return "signature"
+
+    run(block("wallet"), sign=sign)
+    first, second, status = env.calls[0], env.calls[1], env.calls[2]
+    assert signed == ["challenge"]
+    assert second.request.headers["payment-signature"] == "signature"
+    assert "authorization" not in first.request.headers
+    assert "authorization" not in second.request.headers
+    assert (status.request.method, status.request.url.path) == ("GET", "/agent/wallet")
+    assert status.request.headers["authorization"].startswith("Bearer ")
+
+
+def test_pods_example(env: ContractMock) -> None:
+    run(block("pods"), client=BillionSend())
+    pod_id = example({"$ref": "#/components/schemas/Pod"})["id"]
+    assert [(c.request.method, c.request.url.path) for c in env.calls] == [
+        ("POST", "/pods"),
+        ("POST", "/api-keys"),
+        ("POST", "/inboxes"),
+        ("GET", "/pods/customer_12345/usage"),
+    ]
+    assert env.calls[0].body == {"name": "Acme Inc.", "client_id": "customer_12345"}
+    assert env.calls[1].body == {"name": "acme", "pod_id": pod_id}
+
+
+def test_calendar_example(env: ContractMock) -> None:
+    run(block("calendar"), client=BillionSend())
+    assert [(c.request.method, c.request.url.path.rsplit("/", 2)[-1]) for c in env.calls] == [
+        ("POST", "events"),
+        ("GET", "agenda"),
+        ("POST", "respond"),
+        ("POST", "draft"),
+        ("POST", "review"),
+        ("GET", "search"),
+    ]
+    etag = example({"$ref": "#/components/schemas/CalendarEvent"})["etag"]
+    assert env.calls[2].request.headers["if-match"] == etag
+    assert env.calls[5].query["mode"] == ["hybrid"]
 
 
 def test_csv_import_example(

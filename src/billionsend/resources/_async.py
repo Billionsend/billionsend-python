@@ -26,8 +26,13 @@ from ..types import (
     AgentPlanRequest,
     AgentSignupRequest,
     AgentSignupResponse,
+    AgentWallet,
+    AgentWalletTopup,
+    AgentWalletTopupRequest,
     AssignThreadRequest,
     AssignThreadResponse,
+    AuthorizeInboxIdentityRequest,
+    AuthorizeInboxIdentityResponse,
     AutomationIdResponse,
     AutomationMetricsResponse,
     BatchAddSuppressionsRequest,
@@ -46,6 +51,8 @@ from ..types import (
     Brand,
     BroadcastGroupIdResponse,
     BroadcastIdResponse,
+    Calendar,
+    CalendarEvent,
     CancelAutomationRunResponse,
     CancelBroadcastGroupResponse,
     CancelBroadcastResponse,
@@ -65,6 +72,7 @@ from ..types import (
     CreateBroadcastGroupRequest,
     CreateBroadcastGroupResponse,
     CreateBroadcastRequest,
+    CreateCalendarEventRequest,
     CreateContactImportForm,
     CreateContactImportResponse,
     CreateContactPropertyRequest,
@@ -79,6 +87,7 @@ from ..types import (
     CreateInboxForwardAddressRequest,
     CreateInboxLabelRequest,
     CreateInboxRequest,
+    CreatePodRequest,
     CreateSegmentRequest,
     CreateSuppressionRequest,
     CreateTeamInvitationRequest,
@@ -87,6 +96,7 @@ from ..types import (
     CreateUnsubscribeRequest,
     CreateWebhookRequest,
     CreateWebhookResponse,
+    DeleteCalendarEventResponse,
     DeleteInboxDraftResponse,
     DeleteReceivedEmailResponse,
     DeliverabilityResponse,
@@ -124,6 +134,7 @@ from ..types import (
     InboxFiltersResponse,
     InboxForwardAddress,
     InboxForwardRequest,
+    InboxIdentity,
     InboxLabel,
     InboxRelease,
     InboxReplyRequest,
@@ -150,6 +161,7 @@ from ..types import (
     ListBroadcastRecipientsResponseDataItem,
     ListBroadcastsResponse,
     ListBroadcastsResponseDataItem,
+    ListCalendarEventsResponse,
     ListContactImportsResponse,
     ListContactPropertiesResponse,
     ListContactPropertiesResponseDataItem,
@@ -215,6 +227,10 @@ from ..types import (
     PauseBroadcastResponse,
     PlanChangeRequest,
     PlanChangeResponse,
+    Pod,
+    PodsDeleteResponse,
+    PodsListResponse,
+    PodUsage,
     PortalSessionResponse,
     ReceivedEmailForwardRequest,
     ReceivedEmailReplyRequest,
@@ -246,6 +262,7 @@ from ..types import (
     ReplayDeadEventsResponse,
     ReplayEventResponse,
     ReplayWebhookEventResponse,
+    RespondToCalendarEventRequest,
     ResumeBroadcastResponse,
     ResumeSubscriptionResponse,
     RetryAutomationRunResponse,
@@ -285,6 +302,10 @@ from ..types import (
     StopAutomationResponse,
     SuppressionIdResponse,
     Team,
+    TemplateAiDraft,
+    TemplateAiDraftRequest,
+    TemplateAiReview,
+    TemplateAiReviewRequest,
     TemplateIdResponse,
     TestBroadcastResponse,
     TestWebhookResponse,
@@ -299,6 +320,8 @@ from ..types import (
     UpdateBrandRequest,
     UpdateBroadcastGroupRequest,
     UpdateBroadcastRequest,
+    UpdateCalendarEventRequest,
+    UpdateCalendarRequest,
     UpdateContactPropertyRequest,
     UpdateContactRequest,
     UpdateContactTopicsRequest,
@@ -311,9 +334,12 @@ from ..types import (
     UpdateInboxAgentRequest,
     UpdateInboxAgentResponse,
     UpdateInboxDraftRequest,
+    UpdateInboxIdentityRequest,
+    UpdateInboxIdentityResponse,
     UpdateInboxLabelRequest,
     UpdateInboxRequest,
     UpdateInboxThreadRequest,
+    UpdatePodRequest,
     UpdateSegmentRequest,
     UpdateTeamMemberRequest,
     UpdateTeamMemberResponse,
@@ -878,13 +904,17 @@ class AsyncAgentBillingResource:
         checkout page and no person (a stablecoin payment needs no one at all). The plan
         is billed by invoice: each period's invoice is due 7 days after it opens, and
         `POST /agent/billing/invoice` pays it. Overage is off, so sending stops at the
-        plan's included volume. The payment is a machine payment (https://mpp.dev):
-        without a credential the answer is HTTP 402 with a `WWW-Authenticate: Payment`
-        challenge; pay it (a card through Stripe's Link wallet, or a stablecoin) and
-        repeat the request with the credential in the `Payment-Authorization` header
-        (the `Authorization` header stays your API key). A card payment needs a person
-        to approve it in the Link wallet; a stablecoin payment needs no one (Stripe
-        opens it to US accounts, outside New York, and by request elsewhere).
+        plan's included volume. The payment is a machine payment: without a credential
+        the answer is HTTP 402 with two challenges for the same amount, a `WWW-
+        Authenticate: Payment` header (MPP, https://mpp.dev: a card through Stripe's
+        Link wallet, or a stablecoin) and a `PAYMENT-REQUIRED` header (x402,
+        https://x402.org: USDC on Base). Pay either and repeat the request with the
+        credential: for MPP in the `Payment-Authorization` header, for x402 in the
+        `PAYMENT-SIGNATURE` header (the `Authorization` header stays your API key); an
+        x402 payment is answered with `PAYMENT-RESPONSE`, the settlement. A card payment
+        needs a person to approve it in the Link wallet; a stablecoin payment needs no
+        one (Stripe opens it to US accounts, outside New York, and by request
+        elsewhere).
 
         ``POST /agent/billing/plan``
         """
@@ -908,13 +938,16 @@ class AsyncAgentBillingResource:
         BillionSend extension, for an unclaimed account. Pays the oldest open invoice of
         the plan (`payment_due` in `GET /agent/billing`) for exactly what it still owes.
         An invoice left unpaid 3 days past its due date cancels the plan. The payment is
-        a machine payment (https://mpp.dev): without a credential the answer is HTTP 402
-        with a `WWW-Authenticate: Payment` challenge; pay it (a card through Stripe's
-        Link wallet, or a stablecoin) and repeat the request with the credential in the
-        `Payment-Authorization` header (the `Authorization` header stays your API key).
-        A card payment needs a person to approve it in the Link wallet; a stablecoin
-        payment needs no one (Stripe opens it to US accounts, outside New York, and by
-        request elsewhere).
+        a machine payment: without a credential the answer is HTTP 402 with two
+        challenges for the same amount, a `WWW-Authenticate: Payment` header (MPP,
+        https://mpp.dev: a card through Stripe's Link wallet, or a stablecoin) and a
+        `PAYMENT-REQUIRED` header (x402, https://x402.org: USDC on Base). Pay either and
+        repeat the request with the credential: for MPP in the `Payment-Authorization`
+        header, for x402 in the `PAYMENT-SIGNATURE` header (the `Authorization` header
+        stays your API key); an x402 payment is answered with `PAYMENT-RESPONSE`, the
+        settlement. A card payment needs a person to approve it in the Link wallet; a
+        stablecoin payment needs no one (Stripe opens it to US accounts, outside New
+        York, and by request elsewhere).
 
         ``POST /agent/billing/invoice``
         """
@@ -949,6 +982,69 @@ class AsyncAgentBillingResource:
             timeout=timeout,
         )
         return cast("AgentPlanCancel", response)
+
+
+class AsyncAgentWalletResource:
+    """Operations on agent wallet."""
+
+    def __init__(self, client: AsyncAPIClient) -> None:
+        self._client = client
+
+    async def get(
+        self,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> AgentWallet:
+        """Get the wallet's balance and what it pays for.
+
+        BillionSend extension, for an account a wallet opened. The balance, what it pays
+        for and at what price, the Free allowance used first, the top-ups Stripe is
+        still verifying and the latest ledger rows.
+
+        ``GET /agent/wallet``
+        """
+        response = await self._client.request(
+            "GET",
+            "/agent/wallet",
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("AgentWallet", response)
+
+    async def topup(
+        self,
+        params: AgentWalletTopupRequest,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> AgentWalletTopup:
+        """Put money on a wallet's balance.
+
+        BillionSend extension, no API key needed: the wallet that pays is the account.
+        Without a payment the answer is HTTP 402 with an x402 challenge (`PAYMENT-
+        REQUIRED`) for the amount plus tax (Stripe Tax, from the address the request
+        came from; 422 `tax_location_unknown` when it cannot be placed, and nothing is
+        charged); pay it (USDC on Base) and repeat the same request with the signed
+        payment in the `PAYMENT-SIGNATURE` header. The wallet's first top-up opens its
+        account, an unclaimed one with no contact and no claim link, and returns its
+        key; a later top-up of the same wallet finds the same account. The balance is
+        credited the amount before tax, once Stripe has verified the transaction; it
+        pays for what the account uses past the Free allowance (see `prices`: sends,
+        received messages, inboxes and verified addresses), does not expire and is not
+        refunded; mail that bounced or was refused after it was sent is not given back.
+
+        ``POST /agent/wallet/topup``
+        """
+        response = await self._client.request(
+            "POST",
+            "/agent/wallet/topup",
+            body=params,
+            auth=False,
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("AgentWalletTopup", response)
 
 
 class AsyncAudiencesContactsResource:
@@ -2697,6 +2793,284 @@ class AsyncInboxesAgentResource:
         return cast("UpdateInboxAgentResponse", response)
 
 
+class AsyncInboxesCalendarResource:
+    """Operations on inboxes calendar."""
+
+    def __init__(self, client: AsyncAPIClient) -> None:
+        self._client = client
+
+    async def get(
+        self,
+        inbox_id: str,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> Calendar:
+        """Get an inbox's calendar.
+
+        Every inbox has exactly one calendar: it is there from the moment the inbox is,
+        uses its address as its identity and goes with it. Its one setting is
+        `timezone`, the zone events take when they name none (UTC to start).
+
+        ``GET /inboxes/{inbox_id}/calendar``
+        """
+        response = await self._client.request(
+            "GET",
+            f"/inboxes/{encode_path(inbox_id)}/calendar",
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("Calendar", response)
+
+    async def update(
+        self,
+        inbox_id: str,
+        params: UpdateCalendarRequest | None = None,
+        *,
+        if_match: str | None = None,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> Calendar:
+        """Update an inbox's calendar.
+
+        ``PATCH /inboxes/{inbox_id}/calendar``
+        """
+        response = await self._client.request(
+            "PATCH",
+            f"/inboxes/{encode_path(inbox_id)}/calendar",
+            headers={"If-Match": if_match},
+            body=params,
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("Calendar", response)
+
+    async def list_events(
+        self,
+        inbox_id: str,
+        *,
+        limit: int | None = None,
+        page_token: str | None = None,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> ListCalendarEventsResponse:
+        """List the events an inbox's calendar holds.
+
+        What has been created: one item for each one-off event, each recurring event
+        (the series) and each date of a series that was edited or answered, the most
+        recently changed first. For "what is on the calendar", use the agenda.
+
+        ``GET /inboxes/{inbox_id}/calendar/events``
+        """
+        response = await self._client.request(
+            "GET",
+            f"/inboxes/{encode_path(inbox_id)}/calendar/events",
+            query={"limit": limit, "page_token": page_token},
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("ListCalendarEventsResponse", response)
+
+    async def create_event(
+        self,
+        inbox_id: str,
+        params: CreateCalendarEventRequest,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> CalendarEvent:
+        """Create an event.
+
+        A one-off or all-day event, or a recurring one with `recurrence`. Times are wall
+        clocks in an IANA `timezone`; the response adds the UTC instants. The inbox is
+        the organizer. With `send_invites` each attendee is emailed a standard calendar
+        invitation (an `invite.ics` they can answer in Google Calendar, Outlook or Apple
+        Calendar) as the inbox's own mail, under its send rules; what became of each is
+        on the attendee's `invitation`. A retry with the same `client_id` and body
+        returns the first event.
+
+        ``POST /inboxes/{inbox_id}/calendar/events``
+        """
+        response = await self._client.request(
+            "POST",
+            f"/inboxes/{encode_path(inbox_id)}/calendar/events",
+            body=params,
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("CalendarEvent", response)
+
+    async def get_agenda(
+        self,
+        inbox_id: str,
+        *,
+        after: str | None = None,
+        before: str | None = None,
+        limit: int | None = None,
+        page_token: str | None = None,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> ListCalendarEventsResponse:
+        """Get what is on the calendar in a time window.
+
+        Every date in the window in start order, recurring events expanded and cancelled
+        dates left out. The window is the next 90 days unless `after` and `before` say
+        otherwise, at most 366 days wide.
+
+        ``GET /inboxes/{inbox_id}/calendar/agenda``
+        """
+        response = await self._client.request(
+            "GET",
+            f"/inboxes/{encode_path(inbox_id)}/calendar/agenda",
+            query={"after": after, "before": before, "limit": limit, "page_token": page_token},
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("ListCalendarEventsResponse", response)
+
+    async def get_event(
+        self,
+        inbox_id: str,
+        event_id: str,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> CalendarEvent:
+        """Get an event.
+
+        By the event's UUID, or by `<series UUID>_<slot>` for one date of a recurring
+        event (the id the agenda gives it).
+
+        ``GET /inboxes/{inbox_id}/calendar/events/{event_id}``
+        """
+        response = await self._client.request(
+            "GET",
+            f"/inboxes/{encode_path(inbox_id)}/calendar/events/{encode_path(event_id)}",
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("CalendarEvent", response)
+
+    async def update_event(
+        self,
+        inbox_id: str,
+        event_id: str,
+        params: UpdateCalendarEventRequest,
+        *,
+        if_match: str | None = None,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> CalendarEvent:
+        """Update an event.
+
+        Only the fields sent change. Naming a date of a recurring event changes that
+        date alone (it gets a row of its own, `is_exception`); naming the series changes
+        it for every date, and a changed schedule starts the series over (its cancelled
+        and edited dates are dropped). An event that has started keeps its start; one
+        that has ended keeps its times. With `send_invites` the attendees get the
+        update, and a person the update removed gets a cancellation. A change to an
+        invitation the inbox received edits the inbox's own copy only: nothing is sent
+        to the organizer, and the organizer's next update replaces what it carries.
+
+        ``PATCH /inboxes/{inbox_id}/calendar/events/{event_id}``
+        """
+        response = await self._client.request(
+            "PATCH",
+            f"/inboxes/{encode_path(inbox_id)}/calendar/events/{encode_path(event_id)}",
+            headers={"If-Match": if_match},
+            body=params,
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("CalendarEvent", response)
+
+    async def delete_event(
+        self,
+        inbox_id: str,
+        event_id: str,
+        *,
+        send_invites: str | None = None,
+        if_match: str | None = None,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> DeleteCalendarEventResponse:
+        """Delete an event, or cancel one date of a recurring event.
+
+        An event's UUID deletes it (a series, with its edited dates). A date's id
+        cancels that date: it joins the series' `recurrence.exdates` and the series is
+        returned. With `send_invites=true` the attendees get a cancellation.
+
+        ``DELETE /inboxes/{inbox_id}/calendar/events/{event_id}``
+        """
+        response = await self._client.request(
+            "DELETE",
+            f"/inboxes/{encode_path(inbox_id)}/calendar/events/{encode_path(event_id)}",
+            query={"send_invites": send_invites},
+            headers={"If-Match": if_match},
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("DeleteCalendarEventResponse", response)
+
+    async def list_event_instances(
+        self,
+        inbox_id: str,
+        event_id: str,
+        *,
+        after: str | None = None,
+        before: str | None = None,
+        limit: int | None = None,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> ListCalendarEventsResponse:
+        """List the dates of a recurring event.
+
+        The dates of one series in a window (the next 90 days by default, at most 366
+        days wide), computed from its rule, with edited dates as they were edited and
+        cancelled dates left out.
+
+        ``GET /inboxes/{inbox_id}/calendar/events/{event_id}/instances``
+        """
+        response = await self._client.request(
+            "GET",
+            f"/inboxes/{encode_path(inbox_id)}/calendar/events/{encode_path(event_id)}/instances",
+            query={"after": after, "before": before, "limit": limit},
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("ListCalendarEventsResponse", response)
+
+    async def respond_to_event(
+        self,
+        inbox_id: str,
+        event_id: str,
+        params: RespondToCalendarEventRequest,
+        *,
+        if_match: str | None = None,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> CalendarEvent:
+        """Accept, decline or tentatively accept an invitation.
+
+        Answers an invitation the inbox received: its own entry among the attendees
+        takes the answer and, unless `send_reply` is false, the organizer is emailed the
+        reply as the inbox's own mail. Name a date's id to answer for one date of a
+        recurring invitation. An event the inbox organizes, or one with no invitation
+        behind it, is a 409.
+
+        ``POST /inboxes/{inbox_id}/calendar/events/{event_id}/respond``
+        """
+        response = await self._client.request(
+            "POST",
+            f"/inboxes/{encode_path(inbox_id)}/calendar/events/{encode_path(event_id)}/respond",
+            headers={"If-Match": if_match},
+            body=params,
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("CalendarEvent", response)
+
+
 class AsyncInboxesCodesResource:
     """Operations on inboxes codes."""
 
@@ -3176,6 +3550,110 @@ class AsyncInboxesForwardAddressesResource:
         return cast("RemoveInboxForwardAddressResponse", response)
 
 
+class AsyncInboxesIdentityResource:
+    """Operations on inboxes identity."""
+
+    def __init__(self, client: AsyncAPIClient) -> None:
+        self._client = client
+
+    async def get(
+        self,
+        inbox_id: str,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> InboxIdentity:
+        """Get identity settings.
+
+        Whether this inbox may sign in to apps, and which. An inbox can sign in to
+        third-party apps as itself through BillionSend's OpenID Connect issuer: the app
+        redirects the browser to the issuer's /identity/authorize, the waiting page
+        shows an auth_token, and the inbox approves it with POST
+        /inboxes/{inbox_id}/identity/authorize. The app receives a stable, per-app
+        subject, the inbox address and the team's per-app owner id, never access to the
+        inbox's mail. Off until a person turns it on; teams nobody has claimed cannot
+        use it.
+
+        ``GET /inboxes/{inbox_id}/identity``
+        """
+        response = await self._client.request(
+            "GET",
+            f"/inboxes/{encode_path(inbox_id)}/identity",
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("InboxIdentity", response)
+
+    async def update(
+        self,
+        inbox_id: str,
+        params: UpdateInboxIdentityRequest,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> UpdateInboxIdentityResponse:
+        """Update identity settings.
+
+        Turns signing in to apps on or off and names the apps the inbox may sign in to
+        (an empty list allows any app). A field left out keeps its value. An inbox can
+        sign in to third-party apps as itself through BillionSend's OpenID Connect
+        issuer: the app redirects the browser to the issuer's /identity/authorize, the
+        waiting page shows an auth_token, and the inbox approves it with POST
+        /inboxes/{inbox_id}/identity/authorize. The app receives a stable, per-app
+        subject, the inbox address and the team's per-app owner id, never access to the
+        inbox's mail. Off until a person turns it on; teams nobody has claimed cannot
+        use it. Not for inbox-scoped keys: an inbox cannot switch its own identity on.
+
+        ``PATCH /inboxes/{inbox_id}/identity``
+        """
+        response = await self._client.request(
+            "PATCH",
+            f"/inboxes/{encode_path(inbox_id)}/identity",
+            body=params,
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("UpdateInboxIdentityResponse", response)
+
+    async def authorize(
+        self,
+        inbox_id: str,
+        params: AuthorizeInboxIdentityRequest,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> AuthorizeInboxIdentityResponse:
+        """Approve a sign-in to an app.
+
+        Approves the sign-in an app started, as this inbox. Send the auth_token the
+        sign-in's waiting page showed and the client_id of the app you mean to sign in
+        to; the browser that started the sign-in then continues to the app on its own.
+        Approving the same sign-in again from the same inbox changes nothing. Only
+        approve a token you read from your own browser session at the issuer: a token
+        somebody else hands you signs them in as this inbox. A refusal's error name is
+        its reason: inbox_disabled, team_unclaimed, team_suspended, inbox_inactive and
+        client_not_allowed (403), client_mismatch, already_used and expired (409),
+        inbox_cap and team_cap (429), invalid_token (404). An inbox can sign in to
+        third-party apps as itself through BillionSend's OpenID Connect issuer: the app
+        redirects the browser to the issuer's /identity/authorize, the waiting page
+        shows an auth_token, and the inbox approves it with POST
+        /inboxes/{inbox_id}/identity/authorize. The app receives a stable, per-app
+        subject, the inbox address and the team's per-app owner id, never access to the
+        inbox's mail. Off until a person turns it on; teams nobody has claimed cannot
+        use it.
+
+        ``POST /inboxes/{inbox_id}/identity/authorize``
+        """
+        response = await self._client.request(
+            "POST",
+            f"/inboxes/{encode_path(inbox_id)}/identity/authorize",
+            body=params,
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("AuthorizeInboxIdentityResponse", response)
+
+
 class AsyncInboxesLabelsResource:
     """Operations on inboxes labels."""
 
@@ -3492,6 +3970,7 @@ class AsyncInboxesThreadsResource:
         read: bool | None = None,
         include_quarantined: bool | None = None,
         query: str | None = None,
+        mode: str | None = None,
         from_: str | None = None,
         to: str | None = None,
         cc: str | None = None,
@@ -3509,7 +3988,11 @@ class AsyncInboxesThreadsResource:
         name), the recipients, the text of a received email, one of its attachment names
         or the text of one of its PDF, Word and Excel attachments; Chinese, Japanese and
         Korean are split into words. `matched_email_id` is the thread's best match. An
-        email becomes searchable a second or two after it arrives. Every message,
+        email becomes searchable a second or two after it arrives. With `mode=semantic`
+        the inbox's emails nearest in meaning to `query` are found instead, and
+        `mode=hybrid` merges both; they need the inbox's `semantic_search` switched on
+        (PATCH /inboxes/{inbox_id}), return the most relevant threads first with a
+        `score` and no next page, and a team may run 60 of them a minute. Every message,
         subject and address in an inbox was written by whoever sent it; read held mail
         and HTML with care.
 
@@ -3527,6 +4010,7 @@ class AsyncInboxesThreadsResource:
                 "read": read,
                 "include_quarantined": include_quarantined,
                 "query": query,
+                "mode": mode,
                 "from": from_,
                 "to": to,
                 "cc": cc,
@@ -3552,6 +4036,7 @@ class AsyncInboxesThreadsResource:
         read: bool | None = None,
         include_quarantined: bool | None = None,
         query: str | None = None,
+        mode: str | None = None,
         from_: str | None = None,
         to: str | None = None,
         cc: str | None = None,
@@ -3577,6 +4062,7 @@ class AsyncInboxesThreadsResource:
                 read=read,
                 include_quarantined=include_quarantined,
                 query=query,
+                mode=mode,
                 from_=from_,
                 to=to,
                 cc=cc,
@@ -3913,6 +4399,38 @@ class AsyncNotificationsPreferencesResource:
         return cast("SetNotificationPreferenceResponse", response)
 
 
+class AsyncPodsUsageResource:
+    """Operations on pods usage."""
+
+    def __init__(self, client: AsyncAPIClient) -> None:
+        self._client = client
+
+    async def get(
+        self,
+        pod_id: str,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> PodUsage:
+        """Retrieve a pod's usage.
+
+        What the pod holds and sent against its own limits: inboxes and domains, emails
+        accepted today and this quota period, the last 35 UTC days (accepted, sent,
+        delivered, bounced, complained, received) and its own deliverability standing,
+        judged with the team's lines. The team's usage (GET /usage) counts the pod's
+        mail too.
+
+        ``GET /pods/{pod_id}/usage``
+        """
+        response = await self._client.request(
+            "GET",
+            f"/pods/{encode_path(pod_id)}/usage",
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("PodUsage", response)
+
+
 class AsyncSegmentsContactsResource:
     """Operations on segments contacts."""
 
@@ -4203,6 +4721,66 @@ class AsyncTeamMembersResource:
         return cast("RemoveTeamMemberResponse", response)
 
 
+class AsyncTemplatesAiResource:
+    """Operations on templates ai."""
+
+    def __init__(self, client: AsyncAPIClient) -> None:
+        self._client = client
+
+    async def draft(
+        self,
+        params: TemplateAiDraftRequest,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> TemplateAiDraft:
+        """Draft an email with AI.
+
+        Writes a complete email from a prompt, a page address or both, in the page's
+        voice. It creates nothing: take the html and create a template with POST
+        /templates. Counts one call against the team's daily AI editor budget (free 5,
+        starter 50, pro 200, scale 500) when it reaches the model.
+
+        ``POST /templates/ai/draft``
+        """
+        response = await self._client.request(
+            "POST",
+            "/templates/ai/draft",
+            body=params,
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("TemplateAiDraft", response)
+
+    async def review(
+        self,
+        params: TemplateAiReviewRequest,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> TemplateAiReview:
+        """Review an email with AI.
+
+        Reads an email before it is sent and lists what to fix: placeholder text, empty
+        or example links, a shouting subject, missing alt text (rule checks, always run)
+        and typos, grammar, a subject that does not fit the body, spam-like wording,
+        link text that does not match its address (the model). `ai` says whether the
+        model read it; when it could not (unavailable, or the day's budget is spent) the
+        rule findings still come back. A call that reaches the model counts against the
+        daily AI editor budget.
+
+        ``POST /templates/ai/review``
+        """
+        response = await self._client.request(
+            "POST",
+            "/templates/ai/review",
+            body=params,
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("TemplateAiReview", response)
+
+
 class AsyncTemplatesVersionsResource:
     """Operations on templates versions."""
 
@@ -4353,6 +4931,7 @@ class AsyncAgentResource:
     def __init__(self, client: AsyncAPIClient) -> None:
         self._client = client
         self.billing = AsyncAgentBillingResource(client)
+        self.wallet = AsyncAgentWalletResource(client)
 
     async def signup(
         self,
@@ -4462,6 +5041,7 @@ class AsyncApiKeysResource:
         limit: int | None = None,
         after: str | None = None,
         before: str | None = None,
+        pod_id: str | None = None,
         extra_headers: Mapping[str, str] | None = None,
         timeout: float | httpx.Timeout | None = None,
     ) -> ListApiKeysResponse:
@@ -4477,7 +5057,7 @@ class AsyncApiKeysResource:
         response = await self._client.request(
             "GET",
             "/api-keys",
-            query={"limit": limit, "after": after, "before": before},
+            query={"limit": limit, "after": after, "before": before, "pod_id": pod_id},
             extra_headers=extra_headers,
             timeout=timeout,
         )
@@ -4489,6 +5069,7 @@ class AsyncApiKeysResource:
         limit: int | None = None,
         after: str | None = None,
         before: str | None = None,
+        pod_id: str | None = None,
         extra_headers: Mapping[str, str] | None = None,
         timeout: float | httpx.Timeout | None = None,
     ) -> AsyncIterator[ListApiKeysResponseDataItem]:
@@ -4501,6 +5082,7 @@ class AsyncApiKeysResource:
         async def fetch(after_: str | None, before_: str | None) -> object:
             return await self.list(
                 limit=limit,
+                pod_id=pod_id,
                 after=after_,
                 before=before_,
                 extra_headers=extra_headers,
@@ -5984,6 +6566,7 @@ class AsyncDomainsResource:
         limit: int | None = None,
         after: str | None = None,
         before: str | None = None,
+        pod_id: str | None = None,
         extra_headers: Mapping[str, str] | None = None,
         timeout: float | httpx.Timeout | None = None,
     ) -> ListDomainsResponse:
@@ -5999,7 +6582,7 @@ class AsyncDomainsResource:
         response = await self._client.request(
             "GET",
             "/domains",
-            query={"limit": limit, "after": after, "before": before},
+            query={"limit": limit, "after": after, "before": before, "pod_id": pod_id},
             extra_headers=extra_headers,
             timeout=timeout,
         )
@@ -6011,6 +6594,7 @@ class AsyncDomainsResource:
         limit: int | None = None,
         after: str | None = None,
         before: str | None = None,
+        pod_id: str | None = None,
         extra_headers: Mapping[str, str] | None = None,
         timeout: float | httpx.Timeout | None = None,
     ) -> AsyncIterator[ListDomainsResponseDataItem]:
@@ -6023,6 +6607,7 @@ class AsyncDomainsResource:
         async def fetch(after_: str | None, before_: str | None) -> object:
             return await self.list(
                 limit=limit,
+                pod_id=pod_id,
                 after=after_,
                 before=before_,
                 extra_headers=extra_headers,
@@ -6680,11 +7265,13 @@ class AsyncInboxesResource:
     def __init__(self, client: AsyncAPIClient) -> None:
         self._client = client
         self.agent = AsyncInboxesAgentResource(client)
+        self.calendar = AsyncInboxesCalendarResource(client)
         self.codes = AsyncInboxesCodesResource(client)
         self.drafts = AsyncInboxesDraftsResource(client)
         self.events = AsyncInboxesEventsResource(client)
         self.filters = AsyncInboxesFiltersResource(client)
         self.forward_addresses = AsyncInboxesForwardAddressesResource(client)
+        self.identity = AsyncInboxesIdentityResource(client)
         self.labels = AsyncInboxesLabelsResource(client)
         self.messages = AsyncInboxesMessagesResource(client)
         self.quarantine = AsyncInboxesQuarantineResource(client)
@@ -6727,6 +7314,7 @@ class AsyncInboxesResource:
         after: str | None = None,
         before: str | None = None,
         kind: Literal["agent", "human"] | None = None,
+        pod_id: str | None = None,
         extra_headers: Mapping[str, str] | None = None,
         timeout: float | httpx.Timeout | None = None,
     ) -> ListInboxesResponse:
@@ -6740,7 +7328,13 @@ class AsyncInboxesResource:
         response = await self._client.request(
             "GET",
             "/inboxes",
-            query={"limit": limit, "after": after, "before": before, "kind": kind},
+            query={
+                "limit": limit,
+                "after": after,
+                "before": before,
+                "kind": kind,
+                "pod_id": pod_id,
+            },
             extra_headers=extra_headers,
             timeout=timeout,
         )
@@ -6753,6 +7347,7 @@ class AsyncInboxesResource:
         after: str | None = None,
         before: str | None = None,
         kind: Literal["agent", "human"] | None = None,
+        pod_id: str | None = None,
         extra_headers: Mapping[str, str] | None = None,
         timeout: float | httpx.Timeout | None = None,
     ) -> AsyncIterator[ListInboxesResponseDataItem]:
@@ -6766,6 +7361,7 @@ class AsyncInboxesResource:
             return await self.list(
                 limit=limit,
                 kind=kind,
+                pod_id=pod_id,
                 after=after_,
                 before=before_,
                 extra_headers=extra_headers,
@@ -6810,10 +7406,11 @@ class AsyncInboxesResource:
         """Update an inbox.
 
         Its name or from_name; BillionSend extensions: expires_in, a new lifetime
-        counted from now, signature, added to everything the inbox sends, and
-        deactivate_at, which stops the inbox taking and sending mail without deleting
-        it. On a shared-domain inbox a new from_name is reviewed first (503 while that
-        review is unavailable). Returns the full inbox.
+        counted from now, signature, added to everything the inbox sends, deactivate_at,
+        which stops the inbox taking and sending mail without deleting it, and
+        semantic_search, which makes its mail searchable by meaning. On a shared-domain
+        inbox a new from_name is reviewed first (503 while that review is unavailable).
+        Returns the full inbox.
 
         ``PATCH /inboxes/{inbox_id}``
         """
@@ -7085,6 +7682,166 @@ class AsyncOauthGrantsResource:
             timeout=timeout,
         )
         return cast("RevokeOAuthGrantResponse", response)
+
+
+class AsyncPodsResource:
+    """Operations on pods."""
+
+    def __init__(self, client: AsyncAPIClient) -> None:
+        self._client = client
+        self.usage = AsyncPodsUsageResource(client)
+
+    async def create(
+        self,
+        params: CreatePodRequest,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> Pod:
+        """Create a pod.
+
+        A pod is one tenant of your platform: the inboxes, domains, API keys and webhook
+        endpoints created in it belong to it, and a key created in it (POST /api-keys
+        with pod_id) reaches only them. The plan, quotas and plan limits stay the
+        team's. Pods are part of every paid plan with no cap on their number; the Free
+        plan has none (403 plan_limit_reached). With the client_id of a live pod, that
+        pod is returned (200) and nothing changes, so a retried create never makes a
+        second one.
+
+        ``POST /pods``
+        """
+        response = await self._client.request(
+            "POST",
+            "/pods",
+            body=params,
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("Pod", response)
+
+    async def list(
+        self,
+        *,
+        limit: int | None = None,
+        after: str | None = None,
+        before: str | None = None,
+        client_id: str | None = None,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> PodsListResponse:
+        """List pods.
+
+        The team's pods, newest first, each with its inbox and domain counts.
+
+        ``GET /pods``
+        """
+        response = await self._client.request(
+            "GET",
+            "/pods",
+            query={"limit": limit, "after": after, "before": before, "client_id": client_id},
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("PodsListResponse", response)
+
+    def list_all(
+        self,
+        *,
+        limit: int | None = None,
+        after: str | None = None,
+        before: str | None = None,
+        client_id: str | None = None,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> AsyncIterator[Pod]:
+        """Iterate over every item of :meth:`list`, fetching pages as needed.
+
+        Walks in the list's own order, from ``after`` (or the first page) on; pass
+        ``before`` instead to walk the other way.
+        """
+
+        async def fetch(after_: str | None, before_: str | None) -> object:
+            return await self.list(
+                limit=limit,
+                client_id=client_id,
+                after=after_,
+                before=before_,
+                extra_headers=extra_headers,
+                timeout=timeout,
+            )
+
+        return cast("AsyncIterator[Pod]", apaginate(fetch, after=after, before=before))
+
+    async def get(
+        self,
+        pod_id: str,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> Pod:
+        """Retrieve a pod.
+
+        By id or by client_id. A key created in a pod reads only its own pod.
+
+        ``GET /pods/{pod_id}``
+        """
+        response = await self._client.request(
+            "GET",
+            f"/pods/{encode_path(pod_id)}",
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("Pod", response)
+
+    async def update(
+        self,
+        pod_id: str,
+        params: UpdatePodRequest,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> Pod:
+        """Update a pod.
+
+        Its name, its own limits (null removes one), or its status. A limit lower than
+        what the pod already holds refuses only new objects and new mail.
+
+        ``PATCH /pods/{pod_id}``
+        """
+        response = await self._client.request(
+            "PATCH",
+            f"/pods/{encode_path(pod_id)}",
+            body=params,
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("Pod", response)
+
+    async def delete(
+        self,
+        pod_id: str,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> PodsDeleteResponse:
+        """Delete a pod.
+
+        Deletes the pod and everything in it: at once its keys stop working, its inboxes
+        stop taking and sending mail and its webhook endpoints stop; its inboxes with
+        their mail, its domains, its endpoints and the mail it sent are then deleted in
+        the background. What it already sent stays counted in the team's usage. Refused
+        (409) while a broadcast is scheduled or sending from one of its domains, or a
+        topic or segment is bound to one.
+
+        ``DELETE /pods/{pod_id}``
+        """
+        response = await self._client.request(
+            "DELETE",
+            f"/pods/{encode_path(pod_id)}",
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("PodsDeleteResponse", response)
 
 
 class AsyncSegmentsResource:
@@ -7420,6 +8177,7 @@ class AsyncTemplatesResource:
 
     def __init__(self, client: AsyncAPIClient) -> None:
         self._client = client
+        self.ai = AsyncTemplatesAiResource(client)
         self.versions = AsyncTemplatesVersionsResource(client)
 
     async def create(
@@ -8031,6 +8789,7 @@ class AsyncWebhooksResource:
         limit: int | None = None,
         after: str | None = None,
         before: str | None = None,
+        pod_id: str | None = None,
         extra_headers: Mapping[str, str] | None = None,
         timeout: float | httpx.Timeout | None = None,
     ) -> ListWebhooksResponse:
@@ -8045,7 +8804,7 @@ class AsyncWebhooksResource:
         response = await self._client.request(
             "GET",
             "/webhooks",
-            query={"limit": limit, "after": after, "before": before},
+            query={"limit": limit, "after": after, "before": before, "pod_id": pod_id},
             extra_headers=extra_headers,
             timeout=timeout,
         )
@@ -8057,6 +8816,7 @@ class AsyncWebhooksResource:
         limit: int | None = None,
         after: str | None = None,
         before: str | None = None,
+        pod_id: str | None = None,
         extra_headers: Mapping[str, str] | None = None,
         timeout: float | httpx.Timeout | None = None,
     ) -> AsyncIterator[ListWebhooksResponseDataItem]:
@@ -8069,6 +8829,7 @@ class AsyncWebhooksResource:
         async def fetch(after_: str | None, before_: str | None) -> object:
             return await self.list(
                 limit=limit,
+                pod_id=pod_id,
                 after=after_,
                 before=before_,
                 extra_headers=extra_headers,
@@ -8193,6 +8954,7 @@ class AsyncWebhooksResource:
 __all__ = [
     "AsyncAgentResource",
     "AsyncAgentBillingResource",
+    "AsyncAgentWalletResource",
     "AsyncApiKeysResource",
     "AsyncAudiencesResource",
     "AsyncAudiencesContactsResource",
@@ -8233,11 +8995,13 @@ __all__ = [
     "AsyncExportsResource",
     "AsyncInboxesResource",
     "AsyncInboxesAgentResource",
+    "AsyncInboxesCalendarResource",
     "AsyncInboxesCodesResource",
     "AsyncInboxesDraftsResource",
     "AsyncInboxesEventsResource",
     "AsyncInboxesFiltersResource",
     "AsyncInboxesForwardAddressesResource",
+    "AsyncInboxesIdentityResource",
     "AsyncInboxesLabelsResource",
     "AsyncInboxesMessagesResource",
     "AsyncInboxesQuarantineResource",
@@ -8251,6 +9015,8 @@ __all__ = [
     "AsyncNotificationsAddressesResource",
     "AsyncNotificationsPreferencesResource",
     "AsyncOauthGrantsResource",
+    "AsyncPodsResource",
+    "AsyncPodsUsageResource",
     "AsyncSegmentsResource",
     "AsyncSegmentsContactsResource",
     "AsyncSuppressionsResource",
@@ -8259,6 +9025,7 @@ __all__ = [
     "AsyncTeamInvitationsResource",
     "AsyncTeamMembersResource",
     "AsyncTemplatesResource",
+    "AsyncTemplatesAiResource",
     "AsyncTemplatesVersionsResource",
     "AsyncTopicsResource",
     "AsyncUnsubscribesResource",

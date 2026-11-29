@@ -36,6 +36,7 @@ from .resources import (
     AsyncLogsResource,
     AsyncNotificationsResource,
     AsyncOauthGrantsResource,
+    AsyncPodsResource,
     AsyncSegmentsResource,
     AsyncSuppressionsResource,
     AsyncTeamResource,
@@ -62,6 +63,7 @@ from .resources import (
     LogsResource,
     NotificationsResource,
     OauthGrantsResource,
+    PodsResource,
     SegmentsResource,
     SuppressionsResource,
     TeamResource,
@@ -117,6 +119,7 @@ class BillionSend(SyncAPIClient):
     brand: BrandResource
     billing: BillingResource
     exports: ExportsResource
+    pods: PodsResource
     notifications: NotificationsResource
     team: TeamResource
 
@@ -164,6 +167,7 @@ class BillionSend(SyncAPIClient):
         self.brand = BrandResource(self)
         self.billing = BillingResource(self)
         self.exports = ExportsResource(self)
+        self.pods = PodsResource(self)
         self.notifications = NotificationsResource(self)
         self.team = TeamResource(self)
 
@@ -210,6 +214,7 @@ class AsyncBillionSend(AsyncAPIClient):
     brand: AsyncBrandResource
     billing: AsyncBillingResource
     exports: AsyncExportsResource
+    pods: AsyncPodsResource
     notifications: AsyncNotificationsResource
     team: AsyncTeamResource
 
@@ -257,6 +262,7 @@ class AsyncBillionSend(AsyncAPIClient):
         self.brand = AsyncBrandResource(self)
         self.billing = AsyncBillingResource(self)
         self.exports = AsyncExportsResource(self)
+        self.pods = AsyncPodsResource(self)
         self.notifications = AsyncNotificationsResource(self)
         self.team = AsyncTeamResource(self)
 
