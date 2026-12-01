@@ -383,17 +383,13 @@ CALLS: dict[tuple[str, str], Call] = {
     ("POST", "/agent/billing/plan"): lambda c, b: c.agent.billing.subscribe(b),
     ("POST", "/agent/billing/invoice"): lambda c, b: c.agent.billing.pay_invoice(),
     ("POST", "/agent/billing/cancel"): lambda c, b: c.agent.billing.cancel(b),
-    # Pods, wallet, AI editor, identity, calendar
+    # Pods, AI editor, identity, calendar
     ("POST", "/pods"): lambda c, b: c.pods.create(b),
     ("GET", "/pods"): lambda c, b: c.pods.list(limit=5, client_id="customer-7"),
     ("GET", "/pods/{pod_id}"): lambda c, b: c.pods.get(ID),
     ("PATCH", "/pods/{pod_id}"): lambda c, b: c.pods.update(ID, b),
     ("DELETE", "/pods/{pod_id}"): lambda c, b: c.pods.delete(ID),
     ("GET", "/pods/{pod_id}/usage"): lambda c, b: c.pods.usage.get(ID),
-    ("GET", "/agent/wallet"): lambda c, b: c.agent.wallet.get(),
-    ("POST", "/agent/wallet/topup"): lambda c, b: c.agent.wallet.topup(
-        b, extra_headers={"PAYMENT-SIGNATURE": "signed"}
-    ),
     ("POST", "/templates/ai/draft"): lambda c, b: c.templates.ai.draft(b),
     ("POST", "/templates/ai/review"): lambda c, b: c.templates.ai.review(b),
     ("GET", "/inboxes/{inbox_id}/identity"): lambda c, b: c.inboxes.identity.get(INBOX),
@@ -464,7 +460,7 @@ def body_for(key: tuple[str, str]) -> Any:
 
 
 def test_table_matches_the_contract() -> None:
-    assert len(OPERATION_KEYS) == 266
+    assert len(OPERATION_KEYS) == 264
     assert set(CALLS) == OPERATION_KEYS
 
 
@@ -549,7 +545,7 @@ def test_sync_and_async_have_the_same_surface() -> None:
         async_methods |= _public_methods(getattr(async_, name), name)
     assert sync_methods == async_methods
     operations = {m for m in sync_methods if not m.endswith("_all")}
-    assert len(operations) == len(OPERATION_KEYS) == 266
+    assert len(operations) == len(OPERATION_KEYS) == 264
 
 
 def test_idempotency_key_where_the_contract_declares_it() -> None:

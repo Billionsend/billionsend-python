@@ -155,29 +155,6 @@ def billionsend_webhook():
 
 Deliveries come from the fixed IP `51.161.117.92` with the header `User-Agent: BillionSend-Webhooks/1.0 (+https://billionsend.com/docs/concepts/webhooks)`; if your endpoint sits behind a WAF or Cloudflare, allow them as [the webhooks guide](https://billionsend.com/docs/concepts/webhooks) describes. `deliverability.warning` and `deliverability.paused` events carry `scope` (`"team"` or `"domain"`) and `domain` (`{"id", "name"}`, `None` for the team).
 
-## An agent that pays from its own wallet
-
-`agent.wallet.topup` needs no API key: the wallet that pays is the account. The first answer is a `402` whose `PAYMENT-REQUIRED` response header is the [x402](https://x402.org) challenge; sign it with your x402 client and repeat the request with the signed payment in the `PAYMENT-SIGNATURE` header. The first top-up of a wallet opens its account and returns its key once; later calls use `agent.wallet.get()` for the balance.
-
-```python
-from billionsend import BillionSend, BillionSendError
-
-client = BillionSend()  # no key yet
-try:
-    paid = client.agent.wallet.topup({"amount": 5})  # whole US dollars: 5, 10, 20 or 50
-except BillionSendError as error:
-    if error.status_code != 402 or error.response is None:
-        raise
-    challenge = error.response.headers["payment-required"]
-    paid = client.agent.wallet.topup(
-        {"amount": 5},
-        extra_headers={"PAYMENT-SIGNATURE": sign(challenge)},  # your x402 client
-    )
-
-agent = BillionSend(paid["api_key"])  # returned once, by the wallet's first top-up
-print(agent.agent.wallet.get()["balance_micros"])
-```
-
 ## Pods
 
 A platform that gives its own customers email creates one pod per customer: its inboxes, domains, webhooks and keys are isolated from every other pod's. `client_id` is your id for the tenant, and a repeat create with it answers the live pod.
@@ -250,7 +227,7 @@ found = client.inboxes.threads.search(
 | `inboxes.agent` (`get`, `update`), `.safety` (`get`, `update`), `.labels` (create, list, update, delete), `.codes` (`latest`), `.quarantine` (`list`, `release`), `.drafts` (create, list, get, update, delete, send, reject) | inbox settings, labels, verification codes, held mail, drafts |
 | `inboxes.forward_addresses`, `.filters` (`set`), `.webhook` (`set`), `.messages` (`import_`) | forwarding addresses (list, create, send_confirmation, delete), inbox filters, the inbox's own webhook, and `messages.import_(inbox, message, received_at=...)`, which writes one historic message (`bytes` or `str`, sent as `message/rfc822`) into an inbox |
 | `inboxes.threads` (`.labels`, `.emails`) | list, search, assign, get, update, delete; thread labels; messages, reply and forward |
-| `agent` (`.billing`, `.wallet`) | signup, status, claim_email; `billing.get`, `billing.subscribe`, `billing.pay_invoice`, `billing.cancel`; `wallet.get`, `wallet.topup` (no API key; pays with x402) |
+| `agent` (`.billing`) | signup, status, claim_email; `billing.get`, `billing.subscribe`, `billing.pay_invoice`, `billing.cancel` |
 | `billing` (`.plans`, `.plan`, `.overage`, `.addons`, `.subscription`, `.portal`, `.invoices`) | `get`; `plans.list`; `plan.change`; `overage.set`; `addons.set`; `subscription.cancel`, `subscription.resume`; `portal.create`; `invoices.list` and `invoices.list_all` (a cursor list, newest first, forward only) |
 | `team` (`.members`, `.invitations`) | `get`, `update`; `members.list`, `members.update`, `members.remove`; `invitations.list`, `invitations.create`, `invitations.revoke`, `invitations.send_again` |
 | `notifications` (`.preferences`, `.addresses`) | `get`; `preferences.set`; `addresses.add`, `addresses.send_again`, `addresses.remove` |

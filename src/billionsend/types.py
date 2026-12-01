@@ -32,14 +32,6 @@ __all__ = [
     "AgentSignupResponse",
     "AgentSignupResponseClaim",
     "AgentSignupResponseLimits",
-    "AgentWallet",
-    "AgentWalletFreeAllowance",
-    "AgentWalletLedgerItem",
-    "AgentWalletLimits",
-    "AgentWalletPendingTopupsItem",
-    "AgentWalletPricesItem",
-    "AgentWalletTopup",
-    "AgentWalletTopupRequest",
     "AssignThreadRequest",
     "AssignThreadResponse",
     "AuthorizeInboxIdentityRequest",
@@ -4734,73 +4726,6 @@ class AgentPlanCancelRequest(TypedDict):
 class AgentPlanCancel(TypedDict):
     object: Literal["agent_plan_cancel"]
     cancel: bool
-
-
-class AgentWalletPendingTopupsItem(TypedDict):
-    id: str
-    amount_cents: int
-    created_at: str
-
-
-class AgentWalletPricesItem(TypedDict):
-    item: Literal["send", "inbox", "receive", "verify"]
-    per: Literal["recipient", "inbox", "message", "address"]
-    price_micros: int
-
-
-class AgentWalletFreeAllowance(TypedDict):
-    """What the account gets without paying: used before the balance is"""
-
-    emails_per_day: int
-    received_per_day: int
-    inboxes: int
-
-
-class AgentWalletLimits(TypedDict):
-    """The most the balance can buy: sends and received messages in a UTC day (the Free
-    ones included), and inboxes held in all
-    """
-
-    emails_per_day: int
-    received_per_day: int
-    inboxes: int
-
-
-class AgentWalletLedgerItem(TypedDict):
-    id: str
-    kind: Literal["topup", "charge", "refund"]
-    item: str
-    units: int
-    amount_micros: int
-    balance_after_micros: int
-    created_at: str
-
-
-class AgentWallet(TypedDict):
-    object: Literal["agent_wallet"]
-    address: str
-    currency: Literal["usd"]
-    balance_micros: int
-    topped_up_micros: int
-    pending_topups: list[AgentWalletPendingTopupsItem]
-    prices: list[AgentWalletPricesItem]
-    free_allowance: AgentWalletFreeAllowance
-    limits: AgentWalletLimits
-    topup_amounts: list[int]
-    ledger: list[AgentWalletLedgerItem]
-
-
-class AgentWalletTopupRequest(TypedDict):
-    amount: int
-    new_key: NotRequired[bool]
-
-
-class AgentWalletTopup(TypedDict):
-    object: Literal["agent_wallet_topup"]
-    status: Literal["credited", "processing"]
-    payment_id: str
-    api_key: str | None
-    wallet: Any
 
 
 class SendEmailRequestTagsItem(TypedDict):

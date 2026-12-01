@@ -1,14 +1,21 @@
 # Changelog
 
+## 0.7.0 (2026-12-01)
+
+The OpenAPI snapshot follows the published document (264 operations, down from 266).
+
+- Removed `agent.wallet` (`get`, `topup`): the API no longer publishes those two operations. An agent pays for its plan with `agent.billing.subscribe` and `agent.billing.pay_invoice`.
+- Tests: the operation count follows the snapshot (264).
+
 ## 0.6.0 (2026-11-29)
 
 The OpenAPI snapshot follows the published document (266 operations, up from 243). Nothing was removed.
 
 - New resource `pods` for tenants of a platform: `create`, `list` (and `list_all`, with the `client_id` filter), `get`, `update`, `delete` and `usage.get`. `pod_id` is accepted by `domains.create`, `domains.claims.create`, `api_keys.create`, `webhooks.create` and `inboxes.create`; `domains.list`, `api_keys.list`, `webhooks.list` and `inboxes.list` filter by it; the answers of those objects carry `pod_id`; `deliverability.get()` carries `pods`.
-- New `agent.wallet` for an account a crypto wallet opened: `get` and `topup`. `topup` takes no API key (the generator reads that from the operation's empty `security`, not from its path); the first answer is a 402 whose `PAYMENT-REQUIRED` response header is the x402 challenge (`error.response.headers`), and the signed payment goes back as `extra_headers={"PAYMENT-SIGNATURE": ...}`.
+- New `agent.wallet`: `get` and `topup`.
 - New `templates.ai` (`draft`, `review`), `inboxes.calendar` (`get`, `update`, `list_events`, `create_event`, `get_agenda`, `get_event`, `update_event`, `delete_event`, `list_event_instances`, `respond_to_event`; the writes take `if_match`, sent as `If-Match`) and `inboxes.identity` (`get`, `update`, `authorize`).
 - `inboxes.threads.search` takes `mode` (`"text"`, `"semantic"`, `"hybrid"`); `Inbox` and `UpdateInboxRequest` carry `semantic_search`.
-- README: sections for the wallet, pods, the calendar, the AI editor and semantic search, and the test addresses; each example is run by `tests/test_readme.py`.
+- README: sections for pods, the calendar, the AI editor and semantic search, and the test addresses; each example is run by `tests/test_readme.py`.
 - Tests: the operation count (266) and the cursor-list count (38) follow the snapshot; a 412 is a plain `BillionSendError`, like 402, 410 and 413.
 
 ## 0.5.0 (2026-11-29)
