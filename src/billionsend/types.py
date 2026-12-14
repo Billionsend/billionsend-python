@@ -375,6 +375,8 @@ __all__ = [
     "ReplayEventResponse",
     "ReplayWebhookEventResponse",
     "RespondToCalendarEventRequest",
+    "ResubscribeRequest",
+    "ResubscribeResponse",
     "ResumeBroadcastResponse",
     "ResumeSubscriptionResponse",
     "RetryAutomationRunResponse",
@@ -1087,6 +1089,7 @@ class ListBroadcastsResponseDataItem(TypedDict):
             "segment_other_domain",
             "domain_unverified",
             "retries_exhausted",
+            "content_rejected",
         ]
         | None
     )
@@ -1119,6 +1122,7 @@ GetBroadcastResponse = TypedDict(
             "segment_other_domain",
             "domain_unverified",
             "retries_exhausted",
+            "content_rejected",
         ]
         | None,
         "failed_at": str | None,
@@ -1280,6 +1284,7 @@ ListBroadcastGroupsResponseDataItemBroadcastsItem = TypedDict(
             "segment_other_domain",
             "domain_unverified",
             "retries_exhausted",
+            "content_rejected",
         ]
         | None,
         "sent_count": int,
@@ -1330,6 +1335,7 @@ GetBroadcastGroupResponseBroadcastsItem = TypedDict(
             "segment_other_domain",
             "domain_unverified",
             "retries_exhausted",
+            "content_rejected",
         ]
         | None,
         "sent_count": int,
@@ -2222,6 +2228,16 @@ class UnsubscribeResponse(TypedDict):
     domain: str | None
     created_at: str
     object: Literal["unsubscribe"]
+
+
+class ResubscribeRequest(TypedDict):
+    email: str
+    domain_id: str
+
+
+class ResubscribeResponse(TypedDict):
+    object: Literal["resubscribe_request"]
+    status: Literal["sent", "not_unsubscribed", "team_unsubscribed", "throttled"]
 
 
 class TemplateAiDraftRequest(TypedDict):

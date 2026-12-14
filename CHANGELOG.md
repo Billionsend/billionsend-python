@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.0 (2026-12-14)
+
+The OpenAPI snapshot follows the published document (266 operations, up from 264).
+
+- New `unsubscribes.resubscribe({"email": ..., "domain_id": ...})` (`POST /unsubscribes/resubscribe`): sends a branded confirmation email from that domain when the address has a domain-level opt-out, returning `202` with `{"object": "resubscribe_request", "status": ...}` (`"sent"`, `"not_unsubscribed"`, `"team_unsubscribed"`, or `"throttled"`). Only the recipient pressing Resubscribe on the hosted page removes the domain opt-out row.
+- New `broadcasts.estimate(id, params=None)` (`POST /broadcasts/{id}/estimate`): runs every pre-send check and estimates when a draft broadcast would finish without sending.
+- Tests: the operation count follows the snapshot (266).
+
 ## 0.7.0 (2026-12-01)
 
 The OpenAPI snapshot follows the published document (264 operations, down from 266).

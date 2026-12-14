@@ -260,6 +260,8 @@ from ..types import (
     ReplayEventResponse,
     ReplayWebhookEventResponse,
     RespondToCalendarEventRequest,
+    ResubscribeRequest,
+    ResubscribeResponse,
     ResumeBroadcastResponse,
     ResumeSubscriptionResponse,
     RetryAutomationRunResponse,
@@ -5959,6 +5961,33 @@ class BroadcastsResource:
         )
         return cast("SendBroadcastResponse", response)
 
+    def estimate(
+        self,
+        id: str,
+        params: SendBroadcastRequest | None = None,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> SendBroadcastResponse:
+        """Estimate a broadcast's send.
+
+        BillionSend extension. Runs every check sending runs and asks the send planner
+        when this draft would finish if sent now (or at `scheduled_at`), and changes
+        nothing: the answer is what `POST /broadcasts/{id}/send` would answer, with the
+        same `finishes_at` and `warning`, and the same refusals (403 sending paused, 422
+        too large or invalid). `finishes_at` is null when no estimate can be made.
+
+        ``POST /broadcasts/{id}/estimate``
+        """
+        response = self._client.request(
+            "POST",
+            f"/broadcasts/{encode_path(id)}/estimate",
+            body=params,
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("SendBroadcastResponse", response)
+
     def duplicate(
         self,
         id: str,
@@ -8484,6 +8513,33 @@ class UnsubscribesResource:
             timeout=timeout,
         )
         return cast("UnsubscribeResponse", response)
+
+    def resubscribe(
+        self,
+        params: ResubscribeRequest,
+        *,
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float | httpx.Timeout | None = None,
+    ) -> ResubscribeResponse:
+        """Send a domain resubscribe confirmation email.
+
+        Sends a confirmation email from the specified domain when the address has a
+        domain-level opt-out on it. The email carries a signed link to the domain's
+        hosted unsubscribe page, where only the recipient can press Resubscribe to
+        remove that domain's opt-out row. Team-wide opt-outs, hard bounces, complaints
+        and cross-team suppressions are never bypassed. At most one confirmation email
+        is sent per address and domain every 24 hours.
+
+        ``POST /unsubscribes/resubscribe``
+        """
+        response = self._client.request(
+            "POST",
+            "/unsubscribes/resubscribe",
+            body=params,
+            extra_headers=extra_headers,
+            timeout=timeout,
+        )
+        return cast("ResubscribeResponse", response)
 
 
 class UsageResource:

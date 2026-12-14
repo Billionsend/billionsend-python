@@ -145,6 +145,7 @@ CALLS: dict[tuple[str, str], Call] = {
     ("PATCH", "/broadcasts/{id}"): lambda c, b: c.broadcasts.update(ID, b),
     ("DELETE", "/broadcasts/{id}"): lambda c, b: c.broadcasts.delete(ID),
     ("POST", "/broadcasts/{id}/send"): lambda c, b: c.broadcasts.send(ID, b),
+    ("POST", "/broadcasts/{id}/estimate"): lambda c, b: c.broadcasts.estimate(ID, b),
     ("POST", "/broadcasts/{id}/duplicate"): lambda c, b: c.broadcasts.duplicate(ID),
     ("POST", "/broadcasts/{id}/cancel"): lambda c, b: c.broadcasts.cancel(ID),
     ("POST", "/broadcast-groups"): lambda c, b: c.broadcast_groups.create(b),
@@ -191,6 +192,7 @@ CALLS: dict[tuple[str, str], Call] = {
     # Unsubscribes
     ("POST", "/unsubscribes"): lambda c, b: c.unsubscribes.create(b),
     ("GET", "/unsubscribes"): lambda c, b: c.unsubscribes.list(domain_id=ID),
+    ("POST", "/unsubscribes/resubscribe"): lambda c, b: c.unsubscribes.resubscribe(b),
     # Verifications
     ("GET", "/verifications/availability"): lambda c, b: c.verifications.availability(),
     ("POST", "/verifications/estimate"): lambda c, b: c.verifications.estimate(b),
@@ -460,7 +462,7 @@ def body_for(key: tuple[str, str]) -> Any:
 
 
 def test_table_matches_the_contract() -> None:
-    assert len(OPERATION_KEYS) == 264
+    assert len(OPERATION_KEYS) == 266
     assert set(CALLS) == OPERATION_KEYS
 
 
@@ -545,7 +547,7 @@ def test_sync_and_async_have_the_same_surface() -> None:
         async_methods |= _public_methods(getattr(async_, name), name)
     assert sync_methods == async_methods
     operations = {m for m in sync_methods if not m.endswith("_all")}
-    assert len(operations) == len(OPERATION_KEYS) == 264
+    assert len(operations) == len(OPERATION_KEYS) == 266
 
 
 def test_idempotency_key_where_the_contract_declares_it() -> None:

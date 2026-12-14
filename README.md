@@ -213,10 +213,10 @@ found = client.inboxes.threads.search(
 | `audiences.contacts` | contacts addressed through an audience: create, get, update, delete |
 | `contact_properties`, `segments` (`.contacts`), `topics` | contact data and grouping; `topics.list` and `contacts.topics.list` are cursor lists (`limit`, `after`, `before`) with `list_all` |
 | `broadcast_groups` | create, list, get, update, remove, send, cancel: one message sent from several of the team's sending domains, one broadcast per domain |
-| `broadcasts` | create, list, get, update, delete, send, duplicate, cancel, pause, resume, unschedule, test, recipients, clicked_links; `dormant_check` and `include_dormant` on create, update and get switch the check for contacts who stopped opening |
+| `broadcasts` | create, list, get, update, delete, send, estimate, duplicate, cancel, pause, resume, unschedule, test, recipients, clicked_links; `dormant_check` and `include_dormant` on create, update and get switch the check for contacts who stopped opening |
 | `templates` (`.versions`, `.ai`) | create, list, get, update, delete, publish, duplicate; `versions.restore(id, version)`; `ai.draft`, `ai.review` |
 | `webhooks` (`.events`) | create, list, get, update, delete, test, rotate_signing_secret; `events.list`, `events.get`, `events.replay`, `events.attempts.list` |
-| `suppressions` (`.batch`), `unsubscribes` | suppression list (`batch.add` takes `emails` and `domains`, `batch.remove`; `list(kind="email" \| "domain" \| "all")`; an entry's `email` is `None` on a domain entry, and `removable` is `False` for a bounce or a complaint) and opt-outs (`unsubscribes.list`, `unsubscribes.create`) |
+| `suppressions` (`.batch`), `unsubscribes` | suppression list (`batch.add` takes `emails` and `domains`, `batch.remove`; `list(kind="email" \| "domain" \| "all")`; an entry's `email` is `None` on a domain entry, and `removable` is `False` for a bounce or a complaint) and opt-outs (`unsubscribes.list`, `unsubscribes.create`, `unsubscribes.resubscribe`) |
 | `verifications` | availability, estimate, create, list, get |
 | `usage`, `deliverability` | `usage.get()` is the account's usage (`emails.daily`, `emails.monthly`, `contacts`, `domains`, …) and `deliverability.get()` the sending health |
 | `deliverability.get()` | the team's standing, and each sending domain's own under `domains`; a paused domain answers 403 `domain_sending_paused`, a paused team 403 `sending_paused` |
