@@ -16450,6 +16450,69 @@
           "status"
         ]
       },
+      "AgentSignupPending": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "enum": [
+              "agent_signup"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "verification_required"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Names this signup in POST /agent/signup/verify"
+          },
+          "email": {
+            "type": "string",
+            "description": "Where the six-digit code was sent"
+          },
+          "expires_at": {
+            "type": "string",
+            "description": "When the code stops working, as ISO 8601"
+          }
+        },
+        "required": [
+          "object",
+          "status",
+          "id",
+          "email",
+          "expires_at"
+        ]
+      },
+      "AgentSignupRequest": {
+        "type": "object",
+        "properties": {
+          "human_email": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 254,
+            "description": "The person behind the agent: their own, working mailbox. The verification code and later the claim link go to this address and nowhere else. It is checked first: an address that can't receive mail or can't be confirmed, a disposable one, a shared mailbox (support@, info@) or one on a BillionSend domain answers 422 and is sent nothing; at most 3 unclaimed accounts wait on one address."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "The agent's name, at most 60 characters, a plain name (no @, links or phone numbers). It becomes the account's name until a person renames it. A brand look-alike answers 422."
+          },
+          "username": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "The part before the @ of the inbox address, under the same rules as POST /inboxes (reserved names and brand look-alikes answer 422, a name in use 409). Omitted: a random one."
+          }
+        },
+        "required": [
+          "human_email",
+          "name"
+        ]
+      },
       "AgentSignupResponse": {
         "type": "object",
         "properties": {
@@ -16529,30 +16592,28 @@
           "limits"
         ]
       },
-      "AgentSignupRequest": {
+      "AgentSignupVerifyRequest": {
         "type": "object",
         "properties": {
-          "human_email": {
+          "id": {
             "type": "string",
-            "minLength": 3,
-            "maxLength": 254,
-            "description": "The person behind the agent. The claim link goes to this address and nowhere else. A disposable-email address, or one on a BillionSend domain, answers 422; at most 3 unclaimed accounts wait on one address."
+            "format": "uuid",
+            "description": "The `id` POST /agent/signup answered with"
           },
-          "name": {
+          "code": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 120,
-            "description": "The agent's name, at most 60 characters, a plain name (no @, links or phone numbers). It becomes the account's name until a person renames it. A brand look-alike answers 422."
+            "pattern": "^\\s*\\d{6}\\s*$",
+            "description": "The six digits mailed to `human_email`"
           },
           "username": {
             "type": "string",
             "maxLength": 64,
-            "description": "The part before the @ of the inbox address, under the same rules as POST /inboxes (reserved names and brand look-alikes answer 422, a name in use 409). Omitted: a random one."
+            "description": "Replaces the `username` given at signup, for one that was refused or in use"
           }
         },
         "required": [
-          "human_email",
-          "name"
+          "id",
+          "code"
         ]
       },
       "AgentAccountStatus": {
@@ -49903,7 +49964,7 @@
       "post": {
         "operationId": "agent.signup",
         "summary": "Sign up as an agent",
-        "description": "BillionSend extension, no API key needed. Creates an account for an agent without a person present: a team named after the agent, one inbox on the shared domain (no DNS) and an inbox-scoped key for it, so the agent can receive mail at once. The account is **unclaimed**: it only receives, and every send answers 403 `team_unclaimed`. A claim link goes to `human_email`; the person opens it, signs in and claims the account, which becomes theirs on the Free plan (the key keeps working, as an inbox-scoped key under their team). An account nobody claims deletes itself 7 days after signup. Limits: 3 signups per client address per hour, 100 per hour in all, 3 per `human_email` per day.",
+        "description": "BillionSend extension, no API key needed. The first of two steps: it checks `human_email` and sends it a six-digit code. No account, inbox or key exists until `POST /agent/signup/verify` is given that code, which works for 10 minutes. Limits: 3 signups per client address per hour, 100 per hour in all, 3 per `human_email` per day, and 10 per email domain per day (public providers aside).",
         "security": [],
         "requestBody": {
           "required": true,
@@ -49911,6 +49972,89 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/AgentSignupRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "The code is on its way to human_email",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentSignupPending"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error: human_email or name refused (an address that is disposable, shared, on a BillionSend domain or can't be confirmed; not a plain name, a brand look-alike)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            }
+          },
+          "429": {
+            "description": "Too many signups from this address, in all, or for this human_email or its domain; retry-after says when to try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            }
+          },
+          "503": {
+            "description": "human_email can't be checked right now; retry-after says when to try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            }
+          }
+        },
+        "tags": [
+          "Agent"
+        ]
+      }
+    },
+    "/agent/signup/verify": {
+      "post": {
+        "operationId": "agent.verify",
+        "summary": "Finish an agent signup",
+        "description": "BillionSend extension, no API key needed. Takes the code mailed to `human_email` and creates the account: a team named after the agent, one inbox on the shared domain (no DNS) and an inbox-scoped key for it. The account is **unclaimed**: it only receives, and every send answers 403 `team_unclaimed`. A claim link goes to `human_email`; the person opens it, signs in and claims the account, which becomes theirs on the Free plan (the key keeps working, as an inbox-scoped key under their team). An account nobody claims deletes itself 7 days after signup. A signup takes 5 tries in all; at most 3 unclaimed accounts wait on one email domain at once (public providers aside).",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentSignupVerifyRequest"
               }
             }
           }
@@ -49932,7 +50076,7 @@
             }
           },
           "409": {
-            "description": "The username is already used by an inbox",
+            "description": "The username is already used by an inbox: send the code again with another",
             "content": {
               "application/json": {
                 "schema": {
@@ -49947,7 +50091,7 @@
             }
           },
           "422": {
-            "description": "Validation error: human_email, name or username refused (disposable or BillionSend address, not a plain name, a brand look-alike, a reserved name)",
+            "description": "The code is wrong, used or expired, or the username is refused (a brand look-alike, a reserved name)",
             "content": {
               "application/json": {
                 "schema": {
@@ -49962,7 +50106,7 @@
             }
           },
           "429": {
-            "description": "Too many signups from this address, in all, or for this human_email; retry-after says when to try again",
+            "description": "Too many tries from this address, or too many unclaimed accounts wait on this human_email or its domain; retry-after says when to try again",
             "content": {
               "application/json": {
                 "schema": {

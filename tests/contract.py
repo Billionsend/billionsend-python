@@ -202,6 +202,8 @@ def example(schema: Mapping[str, Any] | None, *, full: bool = True) -> Any:
         if s.get("format") in _FORMATS:
             return _FORMATS[s["format"]]
         text = "value"
+        if "pattern" in s and not re.search(s["pattern"], text):
+            text = "123456"  # the signup code, the one patterned string a request needs
         return text.ljust(int(s.get("minLength", 0)), "x")[: s.get("maxLength", 10_000)]
     if kind == "integer":
         return int(s.get("minimum", 1 if s.get("maximum", 1) >= 1 else 0))

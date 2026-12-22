@@ -83,7 +83,7 @@ class BillionSend(SyncAPIClient):
 
     Args:
         api_key: an API key (``bs_…``); defaults to ``BILLIONSEND_API_KEY``. Only
-            ``agent.signup`` works without one.
+            ``agent.signup`` and ``agent.verify`` work without one.
         base_url: defaults to ``BILLIONSEND_BASE_URL``, then ``https://api.billionsend.com``.
         timeout: seconds (or an ``httpx.Timeout``) for each request; 60 by default.
         max_retries: retries of a request answered 429 or 5xx, for idempotent methods

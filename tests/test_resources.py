@@ -147,6 +147,9 @@ def test_agent_signup_sends_no_key(mock: ContractMock) -> None:
     result = anonymous.agent.signup({"human_email": "owner@example.com", "name": "Scout"})
     assert "authorization" not in mock.last.request.headers
     assert result
+    account = anonymous.agent.verify({"id": ID, "code": "123456"})
+    assert "authorization" not in mock.last.request.headers
+    assert account["api_key"]
 
 
 def test_resources_reach_their_paths(client: BillionSend, mock: ContractMock) -> None:

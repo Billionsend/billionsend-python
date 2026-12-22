@@ -28,10 +28,12 @@ __all__ = [
     "AgentPlanCancel",
     "AgentPlanCancelRequest",
     "AgentPlanRequest",
+    "AgentSignupPending",
     "AgentSignupRequest",
     "AgentSignupResponse",
     "AgentSignupResponseClaim",
     "AgentSignupResponseLimits",
+    "AgentSignupVerifyRequest",
     "AssignThreadRequest",
     "AssignThreadResponse",
     "AuthorizeInboxIdentityRequest",
@@ -4608,6 +4610,20 @@ class RespondToCalendarEventRequest(TypedDict):
 class AgentSignupRequest(TypedDict):
     human_email: str
     name: str
+    username: NotRequired[str]
+
+
+class AgentSignupPending(TypedDict):
+    object: Literal["agent_signup"]
+    status: Literal["verification_required"]
+    id: str
+    email: str
+    expires_at: str
+
+
+class AgentSignupVerifyRequest(TypedDict):
+    id: str
+    code: str
     username: NotRequired[str]
 
 

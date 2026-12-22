@@ -379,6 +379,7 @@ CALLS: dict[tuple[str, str], Call] = {
     ),
     # Agent
     ("POST", "/agent/signup"): lambda c, b: c.agent.signup(b),
+    ("POST", "/agent/signup/verify"): lambda c, b: c.agent.verify(b),
     ("GET", "/agent/status"): lambda c, b: c.agent.status(),
     ("POST", "/agent/claim-email"): lambda c, b: c.agent.claim_email(),
     ("GET", "/agent/billing"): lambda c, b: c.agent.billing.get(),
@@ -462,7 +463,7 @@ def body_for(key: tuple[str, str]) -> Any:
 
 
 def test_table_matches_the_contract() -> None:
-    assert len(OPERATION_KEYS) == 266
+    assert len(OPERATION_KEYS) == 267
     assert set(CALLS) == OPERATION_KEYS
 
 
@@ -547,7 +548,7 @@ def test_sync_and_async_have_the_same_surface() -> None:
         async_methods |= _public_methods(getattr(async_, name), name)
     assert sync_methods == async_methods
     operations = {m for m in sync_methods if not m.endswith("_all")}
-    assert len(operations) == len(OPERATION_KEYS) == 266
+    assert len(operations) == len(OPERATION_KEYS) == 267
 
 
 def test_idempotency_key_where_the_contract_declares_it() -> None:

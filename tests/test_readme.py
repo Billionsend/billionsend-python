@@ -104,14 +104,17 @@ def test_async_example(env: ContractMock, capsys: pytest.CaptureFixture[str]) ->
 
 
 def test_agent_signup(env: ContractMock, capsys: pytest.CaptureFixture[str]) -> None:
-    signup = response("/agent/signup", api_key=API_KEY)
-    env.respond("POST", "/agent/signup", 201, json_body=signup)
+    pending = response("/agent/signup")
+    account = response("/agent/signup/verify", api_key=API_KEY)
+    env.respond("POST", "/agent/signup", 202, json_body=pending)
+    env.respond("POST", "/agent/signup/verify", 201, json_body=account)
     run(block("signup"))
     assert env.calls[0].body == {"human_email": "owner@example.com", "name": "Scout"}
-    assert "authorization" not in env.calls[0].request.headers
-    assert env.calls[1].request.url.path == "/agent/status"
+    assert env.calls[1].body == {"id": pending["id"], "code": "123456"}
+    assert all("authorization" not in call.request.headers for call in env.calls[:2])
+    assert env.calls[2].request.url.path == "/agent/status"
     status = example({"$ref": "#/components/schemas/AgentAccountStatus"})["status"]
-    assert capsys.readouterr().out.strip() == f"{signup['inbox']['email_address']} {status}"
+    assert capsys.readouterr().out.strip() == f"{account['inbox']['email_address']} {status}"
 
 
 def test_idempotency_example(env: ContractMock) -> None:

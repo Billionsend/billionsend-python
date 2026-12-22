@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0 (2026-12-22)
+
+The OpenAPI snapshot follows the published document (267 operations, up from 266).
+
+- Agent sign-up takes two steps. `agent.signup` now answers `202` with `{"object": "agent_signup", "status": "verification_required", "id", "email", "expires_at"}`: it mails a six-digit code to `human_email` and no longer returns an inbox or an API key.
+- New `agent.verify({"id": ..., "code": ..., "username": ...})` (`POST /agent/signup/verify`, no API key; `username` is optional): creates the account and answers with the inbox and the API key.
+
 ## 0.8.0 (2026-12-14)
 
 The OpenAPI snapshot follows the published document (266 operations, up from 264).

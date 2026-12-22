@@ -5,7 +5,7 @@ The official Python client for the [BillionSend](https://billionsend.com) API: s
 - Sync (`BillionSend`) and async (`AsyncBillionSend`) clients with the same resources and methods.
 - Fully typed: request parameters and responses are `TypedDict`s, checked by mypy in strict mode.
 - One dependency: [`httpx`](https://www.python-httpx.org/).
-- A method for every one of the API's 266 operations (the built-in snapshot of the API document has exactly the operations the published document has), sends that never go out twice, retries, auto-paging iterators, live event streams that resume where they stopped, and webhook signature verification.
+- A method for every one of the API's 267 operations (the built-in snapshot of the API document has exactly the operations the published document has), sends that never go out twice, retries, auto-paging iterators, live event streams that resume where they stopped, and webhook signature verification.
 
 Documentation: https://billionsend.com/docs (Python guide: https://billionsend.com/docs/sdks/python).
 
@@ -60,14 +60,17 @@ asyncio.run(main())
 
 Pass an API key (`bs_…`) as the first argument or set `BILLIONSEND_API_KEY`. Keys are made in the dashboard or with `client.api_keys.create`. A key scoped to one inbox can only reach that inbox. Whitespace around the key (a trailing newline from a file) is ignored, and a key of only whitespace counts as none.
 
-An agent can also create its own account, the one call that needs no key:
+An agent can also create its own account, in the two calls that need no key. `agent.signup` mails a six-digit code to the person behind the agent, and `agent.verify` takes that code (it works for 10 minutes) and answers with the new key and inbox:
 
 ```python
 from billionsend import BillionSend
 
 signup = BillionSend().agent.signup({"human_email": "owner@example.com", "name": "Scout"})
-client = BillionSend(signup["api_key"])
-print(signup["inbox"]["email_address"], client.agent.status()["status"])
+
+code = "123456"  # the code mailed to owner@example.com
+account = BillionSend().agent.verify({"id": signup["id"], "code": code})
+client = BillionSend(account["api_key"])
+print(account["inbox"]["email_address"], client.agent.status()["status"])
 ```
 
 ## Sending once
@@ -227,7 +230,7 @@ found = client.inboxes.threads.search(
 | `inboxes.agent` (`get`, `update`), `.safety` (`get`, `update`), `.labels` (create, list, update, delete), `.codes` (`latest`), `.quarantine` (`list`, `release`), `.drafts` (create, list, get, update, delete, send, reject) | inbox settings, labels, verification codes, held mail, drafts |
 | `inboxes.forward_addresses`, `.filters` (`set`), `.webhook` (`set`), `.messages` (`import_`) | forwarding addresses (list, create, send_confirmation, delete), inbox filters, the inbox's own webhook, and `messages.import_(inbox, message, received_at=...)`, which writes one historic message (`bytes` or `str`, sent as `message/rfc822`) into an inbox |
 | `inboxes.threads` (`.labels`, `.emails`) | list, search, assign, get, update, delete; thread labels; messages, reply and forward |
-| `agent` (`.billing`) | signup, status, claim_email; `billing.get`, `billing.subscribe`, `billing.pay_invoice`, `billing.cancel` |
+| `agent` (`.billing`) | signup, verify, status, claim_email; `billing.get`, `billing.subscribe`, `billing.pay_invoice`, `billing.cancel` |
 | `billing` (`.plans`, `.plan`, `.overage`, `.addons`, `.subscription`, `.portal`, `.invoices`) | `get`; `plans.list`; `plan.change`; `overage.set`; `addons.set`; `subscription.cancel`, `subscription.resume`; `portal.create`; `invoices.list` and `invoices.list_all` (a cursor list, newest first, forward only) |
 | `team` (`.members`, `.invitations`) | `get`, `update`; `members.list`, `members.update`, `members.remove`; `invitations.list`, `invitations.create`, `invitations.revoke`, `invitations.send_again` |
 | `notifications` (`.preferences`, `.addresses`) | `get`; `preferences.set`; `addresses.add`, `addresses.send_again`, `addresses.remove` |
@@ -338,7 +341,7 @@ A 429 is retried for every method: the API answers it before it writes anything,
 
 | Argument | Environment | Default |
 | --- | --- | --- |
-| `api_key` | `BILLIONSEND_API_KEY` | none (only `agent.signup` works without one) |
+| `api_key` | `BILLIONSEND_API_KEY` | none (only `agent.signup` and `agent.verify` work without one) |
 | `base_url` | `BILLIONSEND_BASE_URL` | `https://api.billionsend.com` |
 | `timeout` | | `60` seconds per attempt, or an `httpx.Timeout` |
 | `max_retries` | | `2` |
